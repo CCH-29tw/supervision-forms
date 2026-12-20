@@ -185,12 +185,11 @@ table.list tr.click:hover td{background:#f7faff}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand">監造表單系統<small>佳綸工程科技｜v0.6</small></div><div class="proj" id="projName"></div></header>
+<header class="top"><div class="brand">監造表單系統<small>佳綸工程科技有限公司｜v0.7</small></div><div class="proj" id="projName"></div></header>
 <nav class="tabs" id="tabs">
   <button data-act="go" data-v="home">總覽</button>
   <button data-act="go" data-v="insp">抽查紀錄</button>
   <button data-act="go" data-v="ncr">缺失追蹤<span id="ncrBadge"></span></button>
-  <button data-act="go" data-v="daily">監造報表</button>
   <button data-act="go" data-v="settings">設定</button>
 </nav>
 <main id="app"><p class="muted">載入中…</p></main>
@@ -988,7 +987,7 @@ table.list tr.click:hover td{background:#f7faff}
     startDate: '112.03.24', plannedEnd: '', actualEnd: '', contractDays: '', changeCount: '', extendDays: '', amountOrig: '', amountNow: '',
     inspector: '', inspPrefix: '抽', ncrPrefix: 'NCR', ncrDays: 7, stamp: true, seq: { insp: 0, ncr: 0 },
   };
-  const S = { project: null, insps: [], ncrs: [], view: 'home', id: null, filter: { q: '', kind: '', month: '' }, ncrFilter: 'open', dailyDate: todayISO() };
+  const S = { project: null, insps: [], ncrs: [], view: 'home', id: null, filter: { q: '', kind: '', month: '' }, ncrFilter: 'open' };
   const inspById = id => S.insps.find(x => x.id === id);
   const ncrById = id => S.ncrs.find(x => x.id === id);
   const isOverdue = n => n && n.result !== '改善完成' && n.deadline && n.deadline < todayISO();
@@ -1152,13 +1151,12 @@ table.list tr.click:hover td{background:#f7faff}
     $('#ncrBadge').innerHTML = open ? `<span class="badge">${open}</span>` : '';
     $('#projName').textContent = S.project.name;
     const y = window.scrollY;
-    const v = { home: vHome, insp: vInspList, inspEdit: vInspEdit, ncr: vNcrList, ncrEdit: vNcrEdit, daily: vDaily, settings: vSettings }[S.view];
+    const v = { home: vHome, insp: vInspList, inspEdit: vInspEdit, ncr: vNcrList, ncrEdit: vNcrEdit, settings: vSettings }[S.view];
     $('#app').innerHTML = v();
     labelTables($('#app'));
     if (S.keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
     S.keepScroll = false;
     hydrate();
-    if (S.view === 'daily') loadDaily();
     if (S.view === 'settings') showQuota();
   }
   function go(view, id) { S.view = view; S.id = id || null; render(); }
@@ -1201,7 +1199,7 @@ table.list tr.click:hover td{background:#f7faff}
       <div class="stat"><b>${monthIns.length}</b><span>本月抽查</span></div>
       <div class="stat ${open.length ? 'red' : ''}"><b>${open.length}</b><span>未結案缺失</span></div>
       <div class="stat ${over.length ? 'red' : ''}"><b>${over.length}</b><span>逾期未改善</span></div></div>
-      <button class="dl-big" data-act="dlCenter">⬇ 下載／分享<small>監造報表、抽查表、缺失追蹤表、管制總表、備份</small></button>
+      <button class="dl-big" data-act="dlCenter">⬇ 下載／分享<small>抽查表、缺失追蹤改善表、備份</small></button>
       ${(() => { const pend = S.insps.flatMap(r => pendingTests(r).map(p => ({ r, ...p }))).filter(p => p.due && p.due <= addDays(t, 3)); return pend.length ? `<div class="banner ng" style="background:#fff8ea;border-color:#f1cf94">🧪 試驗報告到期或將到期：${pend.map(p => `<a href="#" data-act="openInsp" data-id="${p.r.id}">${h(p.r.no)} ${h(p.it.item)}（${roc(p.due, '/')}）</a>`).join('、')}</div>` : ''; })()}
       ${over.length ? `<div class="banner ng">⚠ 有 ${over.length} 件缺失已超過改善期限：${over.map(n => `<a href="#" data-act="openNcr" data-id="${n.id}">${h(n.no)}</a>`).join('、')}</div>` : ''}
       <div class="card"><div class="bar"><b>最近的抽查</b><span class="spacer"></span><button class="pri" data-act="newInsp">＋ 新增抽查</button></div>
@@ -1228,7 +1226,7 @@ table.list tr.click:hover td{background:#f7faff}
         <label>類別<select data-ff="kind"><option value="">全部</option>${Object.entries(KIND_LABEL).map(([k, v]) => `<option value="${k}" ${S.filter.kind === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
         <label>月份<input type="month" data-ff="month" value="${h(S.filter.month)}"></label></div>
       ${list.length ? inspTable(list) : '<p class="muted">沒有符合條件的紀錄。</p>'}
-      <div class="bar" style="margin-top:12px"><button data-act="exportList">匯出這些紀錄（Word）</button><button data-act="exportMatSum">材料檢(試)驗管制總表</button></div>`;
+      <div class="bar" style="margin-top:12px"><button data-act="exportList">匯出這些紀錄（Word）</button></div>`;
   }
 
   function newInspDialog() {
@@ -1385,7 +1383,7 @@ table.list tr.click:hover td{background:#f7faff}
     const f = S.ncrFilter;
     const list = [...S.ncrs].filter(n => f === 'all' || (f === 'open' && !ncrClosed(n)) || (f === 'over' && isOverdue(n)) || (f === 'closed' && ncrClosed(n)))
       .sort((a, b) => b.no.localeCompare(a.no));
-    return `<div class="bar"><h2 style="margin:0">不符合事項追蹤</h2><span class="spacer"></span><button data-act="exportNcrSum">匯出追蹤管制總表</button></div>
+    return `<div class="bar"><h2 style="margin:0">不符合事項追蹤</h2></div>
       <div class="chips" style="margin-bottom:10px">${[['open', '改善中'], ['over', '逾期'], ['closed', '已結案'], ['all', '全部']].map(([k, v]) => `<span class="chip ${f === k ? 'on' : ''}" data-act="ncrF" data-v="${k}">${v}</span>`).join('')}</div>
       ${list.length ? `<table class="list"><tr><th>編號</th><th>抽查日期</th><th>缺失</th><th>限期</th><th>狀態</th></tr>
       ${list.map(n => { const r = inspById(n.inspId); return `<tr class="click" data-act="openNcr" data-id="${n.id}"><td>${h(n.no)}</td><td>${roc(n.date, '/')}</td><td>${h(r ? r.tplName : '')}<div class="muted">${h(String(n.defects).split('\n').slice(0, 2).join(' '))}</div></td><td>${roc(n.deadline, '/')}</td><td>${ncrTag(n)}</td></tr>`; }).join('')}</table>` : '<p class="muted">沒有資料。抽查時判定為「╳」的項目，可以一鍵開立追蹤改善表。</p>'}`;
@@ -1414,75 +1412,6 @@ table.list tr.click:hover td{background:#f7faff}
         <label>其他說明<input data-nf="resultNote" value="${h(n.resultNote)}"></label></div>
         <label style="margin-top:8px">改善結果確認</label><div class="chips">${['改善完成', '未完成改善', '其他'].map(v => `<span class="chip ${n.result === v ? 'on' : ''}" data-act="ncrRes" data-v="${v}">${v}</span>`).join('')}</div>
         ${n.closedDate ? `<p class="muted">結案日期：${roc(n.closedDate)}</p>` : ''}</div>`;
-  }
-
-  // 監造報表
-  let daily = null;
-  function vDaily() {
-    return `<div class="bar"><h2 style="margin:0">公共工程監造報表</h2><span class="save-state" id="saveState"></span><span class="spacer"></span>
-      <input type="date" id="dailyDate" value="${S.dailyDate}" style="width:auto;margin:0"></div>
-      <div id="dailyBody"><p class="muted">載入中…</p></div>`;
-  }
-  function autoDaily(date) {
-    const day = S.insps.filter(r => r.date === date).sort((a, b) => a.no.localeCompare(b.no));
-    const line = (r, k) => {
-      const n = r.ncrId && ncrById(r.ncrId);
-      if (r.kind === 'general') return `${k}. ${r.location ? r.location + ' ' : ''}${r.general.item || r.sub}：查證結果${r.general.result || '（未判定）'}${n ? `，已開立${n.no}限期${roc(n.deadline, '/')}改善` : ''}。（${r.no}）`;
-      const c = counts(r);
-      return `${k}. ${[r.sub, r.location].filter(Boolean).join(' ')}${r.sub || r.location ? '：' : ''}${r.tplName.replace(/施工抽查紀錄表|抽查紀錄表|抽查表/, '')}${r.stages && r.stages.length ? '（' + r.stages.join('、') + '）' : ''}抽查 ${r.items.length - c['／']} 項，合格 ${c['○']} 項${c['╳'] ? `、缺失 ${c['╳']} 項${n ? `，已開立${n.no}限期${roc(n.deadline, '/')}改善` : ''}` : ''}。（${r.no}）`;
-    };
-    const q = day.filter(r => r.kind === 'quality' || r.kind === 'general'), s = day.filter(r => r.kind === 'safety'), mt = day.filter(r => r.kind === 'material');
-    const mline = (r, k) => {
-      const c = counts(r), m = r.mat, n = r.ncrId && ncrById(r.ncrId), pend = pendingTests(r);
-      return `${k}. ${m.name}${m.arriveQty ? ' 進場 ' + m.arriveQty : ''}${m.supplier ? '（' + m.supplier + '）' : ''}，抽驗 ${r.items.length - c['／']} 項，合格 ${c['○']} 項` +
-        (c['╳'] ? `、不合格 ${c['╳']} 項` : '') + (pend.length ? `、${pend.map(p => p.it.item).join('、')}待試驗${pend[0].due ? '（預計' + roc(pend[0].due, '/') + '）' : ''}` : '') +
-        (m.sampleQty ? `；取樣 ${m.sampleQty} 組${m.pourLocation ? '（' + m.pourLocation + '）' : ''}` : '') + (m.overall ? `；${m.overall}` : '') + (n ? `，已開立${n.no}` : '') + `。（${r.no}）`;
-    };
-    const due = S.insps.filter(r => r.kind === 'material').flatMap(r => pendingTests(r).filter(p => p.due && p.due <= date).map(p => `${r.no} ${r.mat.name} ${p.it.item} 已屆試驗日（${roc(p.due, '/')}），請廠商提送試驗報告。`));
-    const s3 = (mt.length ? mt.map((r, i) => mline(r, i + 1)).join('\n') : '本日無材料進場抽驗。') + (due.length ? '\n' + due.join('\n') : '');
-    const closed = S.ncrs.filter(n => n.closedDate === date);
-    const over = S.ncrs.filter(isOverdue);
-    let s2 = q.length ? q.map((r, i) => line(r, i + 1)).join('\n') : '本日無施工抽查。';
-    const qClosed = closed.filter(n => { const r = inspById(n.inspId); return !r || r.kind !== 'safety'; });
-    if (qClosed.length) s2 += '\n' + qClosed.map(n => `${n.no} 經複查已改善完成，結案。`).join('\n');
-    let s4 = s.length ? s.map((r, i) => line(r, i + 1)).join('\n') : '本日現場巡查，未發現重大職安衛缺失。';
-    const sClosed = closed.filter(n => { const r = inspById(n.inspId); return r && r.kind === 'safety'; });
-    if (sClosed.length) s4 += '\n' + sClosed.map(n => `${n.no} 經複查已改善完成，結案。`).join('\n');
-    const s5 = over.length ? over.map(n => `${n.no} 已逾改善期限（${roc(n.deadline, '/')}），通知廠商儘速改善。`).join('\n') : '';
-    return { s2, s3, s4, s5 };
-  }
-  function reportNoFor(date) {
-    const m = /^(\d{2,3})\.(\d{1,2})\.(\d{1,2})$/.exec(S.project.startDate || '');
-    if (!m) return '';
-    const st = new Date(Number(m[1]) + 1911, Number(m[2]) - 1, Number(m[3]));
-    const [y, mo, d] = date.split('-').map(Number);
-    return String(Math.round((new Date(y, mo - 1, d) - st) / 86400000) + 1);
-  }
-  async function loadDaily() {
-    const date = S.dailyDate;
-    daily = await DB.get('kv', 'daily:' + date);
-    if (!daily) {
-      const prev = (await DB.keys('kv')).filter(k => String(k).startsWith('daily:') && k < 'daily:' + date).sort().pop();
-      const p = prev ? await DB.get('kv', prev) : null;
-      daily = { id: 'daily:' + date, date, reportNo: reportNoFor(date), weatherAM: '晴', weatherPM: '晴', plannedPct: p ? p.plannedPct : '', actualPct: p ? p.actualPct : '', s1: '', preCheck: '完成', ...autoDaily(date), isNew: true };
-    }
-    const d = daily; const n = S.insps.filter(r => r.date === date).length;
-    $('#dailyBody').innerHTML = `${d.isNew ? '<div class="banner ok">這天還沒有報表，已依當天紀錄自動帶入二、三、四、五項，修改後自動儲存。</div>' : ''}
-      <div class="card"><div class="grid3">
-        <label>表報編號<input data-df="reportNo" value="${h(d.reportNo)}"></label>
-        <label>上午天氣<input data-df="weatherAM" value="${h(d.weatherAM)}"></label>
-        <label>下午天氣<input data-df="weatherPM" value="${h(d.weatherPM)}"></label>
-        <label>預定進度(%)<input data-df="plannedPct" value="${h(d.plannedPct)}"></label>
-        <label>實際進度(%)<input data-df="actualPct" value="${h(d.actualPct)}"></label>
-        <label>施工前檢查事項<select data-df="preCheck"><option ${d.preCheck !== '未完成' ? 'selected' : ''}>完成</option><option ${d.preCheck === '未完成' ? 'selected' : ''}>未完成</option></select></label></div></div>
-      <div class="card">
-        <label>一、工程進行情況（含約定之重要施工項目及數量）<textarea data-df="s1" rows="3">${h(d.s1)}</textarea></label>
-        <label>二、監督依照設計圖說及核定施工圖說施工（含檢驗停留點及施工抽查）<textarea data-df="s2" rows="4">${h(d.s2)}</textarea></label>
-        <label>三、查核材料規格及品質（含材料設備管制及檢（試）驗）<textarea data-df="s3" rows="3">${h(d.s3)}</textarea></label>
-        <label>四、（二）其他工地安全衛生督導事項<textarea data-df="s4" rows="3">${h(d.s4)}</textarea></label>
-        <label>五、其他約定監造事項<textarea data-df="s5" rows="3">${h(d.s5)}</textarea></label></div>
-      <div class="bar"><button data-act="regenDaily">依當日紀錄重新帶入二～五項</button><span class="spacer"></span>
-        <button data-act="exportDaily" data-all="0">匯出監造報表</button><button class="pri" data-act="exportDaily" data-all="1">匯出報表＋當日 ${n} 份抽查表</button></div>`;
   }
 
   // 設定
@@ -1526,31 +1455,17 @@ table.list tr.click:hover td{background:#f7faff}
   const inRange = d => (!DL.from || d >= DL.from) && (!DL.to || d <= DL.to);
   const rangeText = () => !DL.from && !DL.to ? '全部' : DL.from === DL.to ? roc(DL.from, '/') : `${DL.from ? roc(DL.from, '/') : '最早'}～${DL.to ? roc(DL.to, '/') : '今天'}`;
   const rangeTag = () => !DL.from && !DL.to ? '全部' : DL.from === DL.to ? roc(DL.from, '') : `${DL.from ? roc(DL.from, '') : ''}-${DL.to ? roc(DL.to, '') : ''}`;
-  async function dailyFor(date) {
-    const saved = await DB.get('kv', 'daily:' + date);
-    if (saved) { const d = { ...saved }; delete d.isNew; return d; }
-    return { id: 'daily:' + date, date, reportNo: reportNoFor(date), weatherAM: '', weatherPM: '', plannedPct: '', actualPct: '', s1: '', preCheck: '完成', ...autoDaily(date) };
-  }
-  async function dlDays() {
-    const days = new Set(S.insps.filter(r => inRange(r.date)).map(r => r.date));
-    for (const k of await DB.keys('kv')) if (String(k).startsWith('daily:') && inRange(k.slice(6))) days.add(k.slice(6));
-    return [...days].sort();
-  }
   async function dlCenter(rangeKey) {
     if (rangeKey) [DL.from, DL.to] = dlRange(rangeKey);
     else if (!DL.from && !DL.to && !DL.touched) [DL.from, DL.to] = dlRange('today');
     const insps = S.insps.filter(r => inRange(r.date)), ncrs = S.ncrs.filter(n => inRange(n.date));
-    const days = await dlDays(), mats = S.insps.filter(r => r.kind === 'material');
     const cur = ['today', 'week', 'month', 'all'].find(k => { const [a, b] = dlRange(k); return a === DL.from && b === DL.to; });
     const share = CAN_SHARE();
     const row = (act, title, desc, n) => !n ? '' : `<div class="dl-row"><div><b>${title}</b><small>${desc}</small></div>
       <div class="dl-btns"><button class="dl" data-dl="${act}" data-mode="download">⬇ 下載</button>
       ${share ? `<button class="sh" data-dl="${act}" data-mode="share">↗ 分享</button>` : ''}</div></div>`;
-    const periodRows = row('daily', '監造報表＋當日抽查表', `${days.length} 天：${days.slice(0, 4).map(d => roc(d, '/')).join('、')}${days.length > 4 ? '…' : ''}`, days.length) +
-      row('insp', '抽查紀錄表', `${insps.length} 份`, insps.length) + row('ncr', '不符合事項追蹤改善表', `${ncrs.length} 份`, ncrs.length);
-    const allRows = row('ncrSum', '不符合事項追蹤管制總表', `共 ${S.ncrs.length} 件`, S.ncrs.length) +
-      row('matSum', '材料設備檢(試)驗管制總表', `材料抽驗 ${mats.length} 次`, mats.length) +
-      row('backup', '備份檔（換手機或保存用）', `${S.insps.length} 筆抽查、${S.ncrs.length} 筆追蹤和全部照片`, S.insps.length + S.ncrs.length);
+    const periodRows = row('insp', '抽查紀錄表', `${insps.length} 份`, insps.length) + row('ncr', '不符合事項追蹤改善表', `${ncrs.length} 份`, ncrs.length);
+    const allRows = row('backup', '備份檔（換手機或保存用）', `${S.insps.length} 筆抽查、${S.ncrs.length} 筆追蹤和全部照片`, S.insps.length + S.ncrs.length);
     S.dlOpen = true;
     modal(`<div class="bar" style="margin:0 0 6px"><h3 style="margin:0">下載／分享</h3><span class="spacer"></span><button id="dlX">關閉</button></div>
       ${IN_APP() ? '<div class="banner ng">你是在 LINE（或其他 App）裡開啟，「下載」可能沒反應，請用「分享」，或按右上角選單改用 Chrome／Safari 開啟。</div>' : ''}
@@ -1559,7 +1474,7 @@ table.list tr.click:hover td{background:#f7faff}
       <div class="grid2 dl-dates"><label>從<input type="date" id="dlFrom" value="${DL.from}"></label><label>到<input type="date" id="dlTo" value="${DL.to}"></label></div>
       <p class="muted" style="margin:6px 0">期間：${rangeText()}</p>
       ${periodRows || '<p class="dl-empty">這段期間沒有紀錄，換個期間看看。</p>'}
-      ${allRows ? `<p class="muted" style="margin:12px 0 4px">全部紀錄</p>${allRows}` : ''}`);
+      ${allRows ? `<p class="muted" style="margin:12px 0 4px">全部資料</p>${allRows}` : ''}`);
     $('#dlX').onclick = closeModal;
     document.querySelectorAll('#modalBox [data-rg]').forEach(c => c.onclick = () => { DL.touched = true; dlCenter(c.dataset.rg); });
     const onDate = () => { DL.touched = true; DL.from = $('#dlFrom').value; DL.to = $('#dlTo').value; if (DL.from && DL.to && DL.from > DL.to) [DL.from, DL.to] = [DL.to, DL.from]; dlCenter(); };
@@ -1567,23 +1482,14 @@ table.list tr.click:hover td{background:#f7faff}
     document.querySelectorAll('#modalBox [data-dl]').forEach(b => b.onclick = async () => {
       const label = b.textContent; b.disabled = true; b.textContent = '產生中…';
       DELIVER = b.dataset.mode;
-      try { await dlRun(b.dataset.dl, { insps, ncrs, days }); }
+      try { await dlRun(b.dataset.dl, { insps, ncrs }); }
       finally { DELIVER = null; if (document.body.contains(b)) { b.disabled = false; b.textContent = label; } }
     });
   }
-  async function dlRun(kind, { insps, ncrs, days }) {
+  async function dlRun(kind, { insps, ncrs }) {
     const tag = rangeTag(), byNo = (a, b) => a.no.localeCompare(b.no);
-    if (kind === 'daily') return exportDocs(`監造報表_${tag}`, async doc => {
-      for (let i = 0; i < days.length; i++) {
-        if (i) doc.pageBreak();
-        FORMS.addDaily(doc, await dailyFor(days[i]), ctx());
-        for (const x of S.insps.filter(r => r.date === days[i]).sort(byNo)) { doc.pageBreak(); await FORMS.addInspection(doc, x, ctx()); }
-      }
-    });
     if (kind === 'insp') return exportInspections([...insps].sort((a, b) => (a.date + a.no).localeCompare(b.date + b.no)), `抽查紀錄_${tag}_${insps.length}份`);
     if (kind === 'ncr') return exportDocs(`不符合事項追蹤改善表_${tag}_${ncrs.length}份`, async doc => { const l = [...ncrs].sort(byNo); for (let i = 0; i < l.length; i++) { if (i) doc.pageBreak(); await FORMS.addNCR(doc, l[i], ctx()); } });
-    if (kind === 'ncrSum') return exportDocs(`不符合事項追蹤管制總表_${roc(todayISO(), '')}`, doc => FORMS.addNCRSummary(doc, [...S.ncrs].sort(byNo), ctx()));
-    if (kind === 'matSum') return exportDocs(`材料設備檢(試)驗管制總表_${roc(todayISO(), '')}`, doc => FORMS.addMaterialSummary(doc, T.material, S.insps.filter(x => x.kind === 'material'), ctx()));
     if (kind === 'backup') return backup();
   }
 
@@ -1649,7 +1555,7 @@ table.list tr.click:hover td{background:#f7faff}
       ${list('material', '材料', t => `${h(t.name)} <span class="muted">${t.qty ? h(t.qty) + '・' : ''}${t.items.length ? t.items.length + ' 項標準' : '無標準，用通用檢查項目'}</span>`)}
       ${res.skipped.length ? `<p class="muted">以下表格認得表號但讀不到檢查項目（可能放在文字方塊裡或格式特殊），需要時可用「其他施工品質抽查」自由填寫：${res.skipped.map(x => h(x.replace(/^表\S+\s*/, ''))).join('、')}</p>` : ''}
       <p class="muted">材料標準是用名稱比對「材料品質管理標準」表配到「材料送審管制總表」的契約項目，多種強度寫在同一格的（例如 140/210/280）會整段帶入，請在抽驗時確認。</p>
-      ${nRec ? `<div class="card"><label><input type="checkbox" id="impNew" style="width:auto"> 開新專案：清空這台裝置上現有的 ${S.insps.length} 筆抽查、${S.ncrs.length} 筆追蹤、監造報表與照片（會先自動下載備份檔）</label>
+      ${nRec ? `<div class="card"><label><input type="checkbox" id="impNew" style="width:auto"> 開新專案：清空這台裝置上現有的 ${S.insps.length} 筆抽查、${S.ncrs.length} 筆追蹤與照片（會先自動下載備份檔）</label>
         <p class="muted" style="margin:4px 0 0">不勾選則保留現有紀錄，只換範本；已填的紀錄內容不受影響。</p></div>` : ''}
       <div class="bar"><span class="spacer"></span><button id="impCancel">取消</button><button class="pri" id="impOk">套用</button></div>`);
     $('#impCancel').onclick = closeModal;
@@ -1659,7 +1565,7 @@ table.list tr.click:hover td{background:#f7faff}
       for (const k of ['quality', 'safety', 'material']) { const sel = res[k].length ? pick(k) : []; tpl[k] = sel.length ? sel : (RAW[k] || []); }
       const fresh = $('#impNew') && $('#impNew').checked;
       if (fresh) {
-        if (!confirm(`確定開新專案？會先下載備份檔，再清空 ${S.insps.length} 筆抽查、${S.ncrs.length} 筆追蹤與所有照片、監造報表。`)) return;
+        if (!confirm(`確定開新專案？會先下載備份檔，再清空 ${S.insps.length} 筆抽查、${S.ncrs.length} 筆追蹤與所有照片。`)) return;
         await backup();
         for (const s of ['insp', 'ncr', 'photo']) await DB.clear(s);
         for (const k of await DB.keys('kv')) if (String(k).startsWith('daily:')) await DB.del('kv', k);
@@ -1681,7 +1587,6 @@ table.list tr.click:hover td{background:#f7faff}
     const t = e.target;
     if (t.dataset.f) { const r = inspById(S.id); setPath(r, t.dataset.f, t.value); if (t.dataset.f === 'mat.name') r.tplName = t.value || '其他材料'; markDirty('insp', r); }
     else if (t.dataset.nf) { const n = ncrById(S.id); n[t.dataset.nf] = t.value; markDirty('ncr', n); }
-    else if (t.dataset.df) { daily[t.dataset.df] = t.value; delete daily.isNew; clearTimeout(t._t); t._t = setTimeout(() => DB.put('kv', daily, daily.id).then(() => { const st = $('#saveState'); if (st) st.textContent = '已自動儲存'; }), 500); }
     else if (t.dataset.pf) { S.project[t.dataset.pf] = t.value; clearTimeout(t._t); t._t = setTimeout(saveProject, 500); if (t.dataset.pf === 'name') $('#projName').textContent = t.value; }
     else if (t.dataset.ff !== undefined && t.dataset.ff) { S.filter[t.dataset.ff] = t.value; if (t.tagName !== 'INPUT' || t.type === 'month') { S.keepScroll = true; render(); } else { clearTimeout(t._t); t._t = setTimeout(() => { S.keepScroll = true; render(); const el = document.querySelector('[data-ff=q]'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }, 300); } }
     if (t.tagName === 'TEXTAREA') { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }
@@ -1691,7 +1596,6 @@ table.list tr.click:hover td{background:#f7faff}
     if (t.dataset.pc) { S.project[t.dataset.pc] = t.checked; saveProject(); }
     if (t.dataset.mc) { const r = inspById(S.id); r.mat[t.dataset.mc] = t.checked; markDirty('insp', r); }
     if (/^mat\.(sampleDate|testDate)$/.test(t.dataset.f || '')) { S.keepScroll = true; flush().then(render); }
-    if (t.id === 'dailyDate') { S.dailyDate = t.value || todayISO(); render(); }
     if (t.dataset.nf === 'date' || t.dataset.nf === 'deadline' || t.dataset.f === 'date') { S.keepScroll = true; flush().then(render); }
   });
   document.addEventListener('click', async e => {
@@ -1713,7 +1617,6 @@ table.list tr.click:hover td{background:#f7faff}
       case 'mOverall': r.mat.overall = r.mat.overall === el.dataset.v ? '' : el.dataset.v; await DB.put('insp', r); S.keepScroll = true; render(); break;
       case 'addRow': r.items.push({ group: '', item: '', std: '', actual: '', hint: '', result: '', photos: [], note: '', qty: '', test: null, custom: true }); await DB.put('insp', r); S.keepScroll = true; render(); break;
       case 'delRow': { const it = r.items[+el.dataset.i]; if ((it.item || it.std || it.photos.length) && !confirm('刪除這個抽驗項目？')) break; for (const id of it.photos) await DB.del('photo', id); r.items.splice(+el.dataset.i, 1); await DB.put('insp', r); S.keepScroll = true; render(); break; }
-      case 'exportMatSum': await exportDocs(`材料設備檢(試)驗管制總表_${roc(todayISO(), '')}`, doc => FORMS.addMaterialSummary(doc, T.material, S.insps.filter(x => x.kind === 'material'), ctx())); break;
       case 'addPhoto': { const i = +el.dataset.i; pickPhotos({ location: r.location, add: async ids => { (i < 0 ? r.photos : r.items[i].photos).push(...ids); await DB.put('insp', r); S.keepScroll = true; } }, !!el.dataset.cam); break; }
       case 'photo': { const i = +el.dataset.i, id = el.dataset.id; showPhoto(id, async () => { const arr = i < 0 ? r.photos : r.items[i].photos; arr.splice(arr.indexOf(id), 1); await DB.put('insp', r); S.keepScroll = true; }); break; }
       case 'addNPhoto': { const k = el.dataset.k; const src = inspById(n.inspId); pickPhotos({ location: src ? src.location : '', add: async ids => { n.photos[k].push(...ids); if (k === 'after' && !n.doneDate) n.doneDate = todayISO(); await DB.put('ncr', n); S.keepScroll = true; } }, !!el.dataset.cam); break; }
@@ -1739,14 +1642,6 @@ table.list tr.click:hover td{background:#f7faff}
       case 'exportInsp': await exportInspections([r], `${r.no}_${r.tplName}_${roc(r.date, '')}`); break;
       case 'exportList': { const list = filteredInsps().reverse(); if (!list.length) { toast('沒有紀錄可匯出'); break; } await exportInspections(list, `抽查紀錄_${list.length}份_${roc(todayISO(), '')}`); break; }
       case 'exportNcr': await exportDocs(`${n.no}_不符合事項追蹤改善表`, doc => FORMS.addNCR(doc, n, ctx())); break;
-      case 'exportNcrSum': await exportDocs(`不符合事項追蹤管制總表_${roc(todayISO(), '')}`, doc => FORMS.addNCRSummary(doc, [...S.ncrs].sort((a, b) => a.no.localeCompare(b.no)), ctx())); break;
-      case 'regenDaily': Object.assign(daily, autoDaily(S.dailyDate)); delete daily.isNew; await DB.put('kv', daily, daily.id); S.keepScroll = true; render(); toast('已重新帶入'); break;
-      case 'exportDaily': {
-        const d = { ...daily }; delete d.isNew; await DB.put('kv', d, d.id);
-        const list = el.dataset.all === '1' ? S.insps.filter(x => x.date === S.dailyDate).sort((a, b) => a.no.localeCompare(b.no)) : [];
-        await exportDocs(`監造報表_${roc(S.dailyDate, '')}`, async doc => { FORMS.addDaily(doc, d, ctx()); for (const x of list) { doc.pageBreak(); await FORMS.addInspection(doc, x, ctx()); } });
-        break;
-      }
       case 'backup': await backup(); break;
       case 'dlCenter': await dlCenter(); break;
       case 'usageGo': S.filter = { q: el.dataset.name, kind: '', month: '' }; go('insp'); break;
