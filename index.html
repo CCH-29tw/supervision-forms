@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e8c">
+<title>監造表單系統</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="監造表單">
+<style>
+:root{--c:#1f4e8c;--c2:#e8eef7;--bg:#f4f6f9;--line:#d9dee6;--ok:#1b7f3b;--ng:#c62828;--na:#6b7280;--warn:#b26a00;--r:10px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:#1f2937;font-size:15px;line-height:1.5}
+header.top{background:var(--c);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+header .brand{font-weight:700;font-size:17px;white-space:nowrap}
+header .brand small{font-weight:400;opacity:.75;font-size:12px;margin-left:6px}
+header .proj{font-size:13px;opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav.tabs{display:flex;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:44px;z-index:19;overflow-x:auto}
+nav.tabs button{flex:1;min-width:84px;border:0;background:none;padding:11px 8px;font:inherit;color:#4b5563;border-bottom:3px solid transparent;cursor:pointer}
+nav.tabs button.on{color:var(--c);border-bottom-color:var(--c);font-weight:700}
+@media(max-width:640px){nav.tabs button{min-width:66px;padding:11px 4px;font-size:14px}header .proj{display:none}}
+nav.tabs button{white-space:nowrap}
+nav.tabs .badge{background:var(--ng);color:#fff;border-radius:9px;font-size:11px;padding:0 6px;margin-left:4px}
+main{max-width:980px;margin:0 auto;padding:16px 14px 90px}
+h2{font-size:19px;margin:6px 0 12px}
+h2 small{font-size:13px;color:#6b7280;font-weight:400;margin-left:6px}
+h3{font-size:16px;margin:18px 0 8px;color:var(--c)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.spacer{flex:1}
+button,.btn{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;color:#1f2937}
+button:hover{border-color:var(--c)}
+button.pri{background:var(--c);border-color:var(--c);color:#fff}
+button.danger{color:var(--ng)}
+button.sm{padding:4px 9px;font-size:13px}
+label{display:block;font-size:13px;color:#4b5563}
+input,textarea,select{font:inherit;width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;color:#111;margin-top:3px}
+textarea{resize:vertical;min-height:38px}
+input:focus,textarea:focus,select:focus{outline:2px solid #9db8e0;border-color:var(--c)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.chip{border:1px solid var(--line);border-radius:16px;padding:5px 12px;background:#fff;cursor:pointer;font-size:14px}
+.chip.on{background:var(--c);border-color:var(--c);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.stat b{display:block;font-size:26px;color:var(--c)}
+.stat.red b{color:var(--ng)}
+.stat span{font-size:13px;color:#6b7280}
+table.list{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+table.list th,table.list td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+table.list th{background:var(--c2);font-weight:600;white-space:nowrap}
+table.list tr.click{cursor:pointer}
+table.list tr.click:hover td{background:#f7faff}
+.tag{display:inline-block;border-radius:6px;padding:0 7px;font-size:12px;border:1px solid;white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:#9fd3b0;background:#effaf2}
+.tag.ng{color:var(--ng);border-color:#f0b4b4;background:#fdf0f0}
+.tag.warn{color:var(--warn);border-color:#f1cf94;background:#fff8ea}
+.tag.gray{color:#555;border-color:#ccc;background:#f5f5f5}
+.group-h{margin:16px 0 6px;font-weight:700;color:var(--c);font-size:15px;border-left:4px solid var(--c);padding-left:8px}
+.item{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:8px}
+.item.r-ok{border-left:5px solid var(--ok)}
+.item.r-ng{border-left:5px solid var(--ng);background:#fffafa}
+.item.r-na{border-left:5px solid #bbb;opacity:.85}
+.it-head{display:flex;gap:10px;align-items:flex-start}
+.it-head .txt{flex:1}
+.it-name{font-weight:700}
+.it-std{font-size:13px;color:#4b5563}
+.res{display:flex;gap:5px}
+.res button{width:44px;height:40px;font-size:19px;padding:0;border-radius:8px}
+.res button.on.v0{background:var(--ok);border-color:var(--ok);color:#fff}
+.res button.on.v1{background:var(--ng);border-color:var(--ng);color:#fff}
+.res button.on.v2{background:var(--na);border-color:var(--na);color:#fff}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:pointer;background:#eee}
+.summary{position:sticky;top:92px;z-index:5;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;margin:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.banner{border-radius:var(--r);padding:10px 12px;margin:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner.ng{background:#fdecec;border:1px solid #f0b4b4}
+.banner.ok{background:#eaf7ee;border:1px solid #9fd3b0}
+.muted{color:#6b7280;font-size:13px}
+.save-state{font-size:12px;color:#6b7280}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:30px 10px;overflow:auto}
+#modal.on{display:flex}
+#modal .box{background:#fff;border-radius:12px;max-width:720px;width:100%;padding:16px}
+#modal img.big{max-width:100%;max-height:70vh;display:block;margin:0 auto 10px;border-radius:6px}
+.tpl-list{max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.tpl-list div{padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.tpl-list div:hover{background:#f2f6fc}
+.tpl-list small{color:#6b7280;margin-left:6px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;z-index:60;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:.92}
+.fab{position:fixed;right:18px;bottom:20px;z-index:30;border-radius:28px;padding:13px 20px;font-size:16px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">監造表單系統<small>雛形 v0.1</small></div><div class="proj" id="projName"></div></header>
+<nav class="tabs" id="tabs">
+  <button data-act="go" data-v="home">總覽</button>
+  <button data-act="go" data-v="insp">抽查紀錄</button>
+  <button data-act="go" data-v="ncr">缺失追蹤<span id="ncrBadge"></span></button>
+  <button data-act="go" data-v="daily">監造報表</button>
+  <button data-act="go" data-v="settings">設定</button>
+</nav>
+<main id="app"><p class="muted">載入中…</p></main>
+<div id="modal"><div class="box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="pickFile" accept="image/*" multiple hidden>
+<input type="file" id="pickCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="pickBackup" accept=".json,application/json" hidden>
+<script>window.TEMPLATES = {"quality": [{"id": "survey", "name": "測量放樣工程施工抽查紀錄表", "no": "表6.19", "items": [{"group": "放樣前", "item": "標尺或反光器完整", "std": "無破損", "hint": ""}, {"group": "放樣前", "item": "氣候因素", "std": "無下雨或光線不良", "hint": ""}, {"group": "控制點引測", "item": "圖說控制點", "std": "依圖說", "hint": ""}, {"group": "控制點引測", "item": "位置及高程", "std": "點號: 位置: 高程:", "hint": ""}, {"group": "控制點引測", "item": "引用控制樁是否正確", "std": "控制樁編號:", "hint": ""}, {"group": "標記位置", "item": "放樣點保護", "std": "有標記、保護", "hint": ""}]}, {"id": "earth", "name": "土方開挖回填工程施工抽查紀錄表", "no": "表6.20", "items": [{"group": "構造物開挖", "item": "平面位置", "std": "符合設計圖說，誤差-0.6㎝～＋1.3㎝", "hint": ""}, {"group": "構造物開挖", "item": "開挖高程", "std": "符合設計圖說，誤差≦1cm高程:", "hint": ""}, {"group": "構造物開挖", "item": "開挖斷面及高度", "std": "長: m/寬: m/深: m 誤差-0.6~1.3cm", "hint": ""}, {"group": "構造物回填", "item": "土壤分類", "std": "施工規範第02317章規定 S-SM-SW", "hint": ""}, {"group": "構造物回填", "item": "回填土雜物清除", "std": "垃圾及雜物清除乾淨", "hint": ""}, {"group": "構造物回填", "item": "回填高程", "std": "設計高程：", "hint": ""}, {"group": "構造物回填", "item": "回填厚度", "std": "每層鬆方回填厚度≦30㎝", "hint": ""}, {"group": "構造物回填", "item": "工地密度", "std": "施工規範第02317章規定，工地密度：≧95%", "hint": ""}]}, {"id": "rebar", "name": "鋼筋工程施工抽查紀錄表", "no": "表6.21", "items": [{"group": "施工前", "item": "材質", "std": "SD420W", "hint": ""}, {"group": "施工前", "item": "外觀", "std": "無銹蝕、起皮、裂損及其他雜物", "hint": ""}, {"group": "施工中", "item": "鋼筋號數及排列", "std": "主筋：副筋：", "hint": ""}, {"group": "施工中", "item": "搭接位置及長度", "std": "搭接位置是否有交錯(搭接長度≧40D) (D13≧52CM、 D16≧64CM、 D25≧100CM", "hint": ""}, {"group": "施工中", "item": "植筋", "std": "鑽孔深度除設計圖說另有規定外，至少為10倍鋼筋直徑(fy=2800kgf/cm2)、16倍鋼筋直徑(fy=4200kgf/cm2)", "hint": ""}, {"group": "施工中", "item": "鋼筋綁紮", "std": "綁紮確實穩固", "hint": ""}, {"group": "施工後", "item": "保護層", "std": "10cm ±0.6cm(臨水側) 7.5cm ±0.6cm(臨土側)", "hint": ""}]}, {"id": "form", "name": "模板工程施工抽查紀錄表", "no": "表6.22", "items": [{"group": "施工前", "item": "模板型式是否符合", "std": "□鋼模 □軀體模 □普通模", "hint": ""}, {"group": "施工前", "item": "模板面脫模劑之塗佈", "std": "合格脫模劑適量均勻塗佈", "hint": ""}, {"group": "施工中", "item": "模板內外側垂直斜度", "std": "內側＝垂直、外側＝垂直(＜1/150)", "hint": ""}, {"group": "施工中", "item": "模板斷面尺寸", "std": "符合設計圖說，±1.0cm", "hint": ""}, {"group": "施工中", "item": "模板內之清潔狀況", "std": "無木片、土屑等雜物", "hint": ""}, {"group": "施工中", "item": "支撐搭接補強", "std": "檢視補強處合乎規定否", "hint": ""}, {"group": "施工中", "item": "支撐穩固狀態", "std": "底部需確實固定", "hint": ""}, {"group": "施工中", "item": "預埋構件", "std": "洩水孔或相關預埋構件", "hint": ""}, {"group": "施工中", "item": "繫材是否妥善", "std": "繫結牢固", "hint": ""}, {"group": "施工中", "item": "模板固定間距", "std": "間距≦70㎝，位置整齊", "hint": ""}, {"group": "施工中", "item": "模板間隙是否修補妥善", "std": "以適量方式修補", "hint": ""}, {"group": "施工後", "item": "模板拆模時間", "std": "至少24小時", "hint": ""}, {"group": "施工後", "item": "拆模後場地清理狀況", "std": "清除所有廢料", "hint": ""}]}, {"id": "concrete", "name": "混凝土施工抽查紀錄表", "no": "表6.23", "items": [{"group": "施工前", "item": "供應廠商", "std": "與審查核可之廠商一致", "hint": ""}, {"group": "施工前", "item": "運輸時間", "std": "不得大於60分鐘", "hint": ""}, {"group": "施工中", "item": "坍度", "std": "15cm以上±4cm", "hint": ""}, {"group": "施工中", "item": "氯離子含量", "std": "≦0.15 Kg/m3", "hint": ""}, {"group": "施工中", "item": "圓柱試體取樣", "std": "每100m3取樣1組 (3個試體)", "hint": ""}, {"group": "施工中", "item": "圓柱試體抗壓", "std": "澆置後28天送驗", "hint": ""}, {"group": "施工中", "item": "輸送管末端軟管之移動", "std": "避免損壞排紮之鋼筋及模板", "hint": ""}, {"group": "施工中", "item": "震動棒震動時間", "std": "5～10秒/每處", "hint": ""}, {"group": "施工中", "item": "澆置面之平整度", "std": "幔飾平整", "hint": ""}, {"group": "施工中", "item": "待料時間", "std": "不大於90分鐘", "hint": ""}, {"group": "施工後", "item": "表面清理 (拆模後外觀)", "std": "鋼筋、鐵絲不得露出，繫結鐵絲須剪除，不得有明顯可見之蜂巢、冷縫與危害結構安全之龜裂現象。", "hint": ""}, {"group": "施工後", "item": "拆模後修補作業", "std": "蜂窩、冷縫等須修補與飾平", "hint": ""}, {"group": "施工後", "item": "澆置後現場清理", "std": "機具設備撤離，場地清潔", "hint": ""}, {"group": "施工後", "item": "養護", "std": "灑水或其他保持潤濕措施", "hint": ""}]}, {"id": "pcpile", "name": "預力混凝土基樁施工抽查紀錄表", "no": "表6.24", "items": [{"group": "施工前", "item": "1.承攬商自主檢查表是否落實 2.出廠證明 3.交貨單", "std": "依核可品質計畫書之品質管理標準", "hint": ""}, {"group": "施工前", "item": "樁位", "std": "放樣誤差≦5cm", "hint": ""}, {"group": "施工中", "item": "鑽孔深度", "std": "鑚掘深度≧樁長+1m", "hint": ""}, {"group": "施工中", "item": "基樁長度", "std": "□D=500mm T=90mm L=9m", "hint": ""}, {"group": "施工中", "item": "垂直精度", "std": "≦1.5%", "hint": ""}, {"group": "施工中", "item": "高程", "std": "設計高程 ±5cm", "hint": ""}, {"group": "施工後", "item": "樁芯潔淨", "std": "無附著泥土及水泥渣", "hint": ""}]}, {"id": "pilehead", "name": "基樁樁頭處理施工抽查紀錄表", "no": "表6.25", "items": [{"group": "施工前", "item": "樁頭高程樁心座標", "std": "樁頂設計高程±5cm 樁心誤差±7.5cm", "hint": ""}, {"group": "施工前", "item": "樁頭潔淨深度", "std": "符合設計圖說", "hint": ""}, {"group": "施工中", "item": "主筋直徑", "std": "D19", "hint": ""}, {"group": "施工中", "item": "主筋支數", "std": "6支", "hint": ""}, {"group": "施工中", "item": "箍筋直徑", "std": "D13", "hint": ""}, {"group": "施工中", "item": "箍筋間距", "std": "≤25cm", "hint": ""}, {"group": "施工中", "item": "彎鉤長度", "std": "≧45cm", "hint": ""}, {"group": "施工中", "item": "氯離子含量", "std": "≦0.15kg/m3", "hint": ""}, {"group": "施工中", "item": "坍度", "std": "15cm±4.0cm", "hint": ""}, {"group": "施工後", "item": "混凝土強度", "std": "28天抗壓強度≧210Kg/cm2", "hint": ""}]}, {"id": "ac", "name": "瀝青混凝土施工抽查紀錄表(後續擴充道路附屬設施)", "no": "表6.26", "items": [{"group": "施工前", "item": "派員交通維持", "std": "交維指揮人數2人以上", "hint": "交維指揮人數： 人"}, {"group": "施工前", "item": "舖築當天天氣、溫度", "std": "天氣狀況為非雨天，且舖築時當天氣溫度≧10°C", "hint": "□雨天 □非雨天，氣溫： °C"}, {"group": "施工前", "item": "透層材料", "std": "使用MC-70,噴灑量：0.9~1.4 L/m2", "hint": "使用MC-70， L/m2"}, {"group": "施工前", "item": "黏層材料", "std": "□ 使用快凝油溶瀝青，噴灑量為0.15~0.45 kg/m2 □ 使用RS-1或CRS-1，噴灑量為0.11~0.35 kg/m2 □ 使用SS-1或CSS-1或CSS-1h，噴灑量為0.11~0.35 kg/m2", "hint": "□ 使用快凝油溶瀝青，噴灑量為 kg/m2 □ 使用RS-1或CRS-1，噴灑量為 kg/m2 □ 使用SS-1或CSS-1或CSS-1h，噴灑量 kg/m2"}, {"group": "施工中", "item": "倒入舖築溫度", "std": "溫度≧120℃", "hint": "°C"}, {"group": "施工中", "item": "每層鋪設厚度", "std": "鬆方=設計厚度*1.3= cm", "hint": "cm"}, {"group": "施工中", "item": "初壓", "std": "8~10頓兩軸三輪，滾壓來回≧2次", "hint": "滾壓次數:來回 次"}, {"group": "施工中", "item": "", "std": "AC溫度110~125°C", "hint": "°C"}, {"group": "施工中", "item": "次壓", "std": "膠輪壓路機滾壓次數≧4遍", "hint": "滾壓次數: 遍"}, {"group": "施工中", "item": "", "std": "AC溫度為82~100°C", "hint": "°C"}, {"group": "施工中", "item": "終壓", "std": "□二軸二輪壓路機 □振動壓路機滾壓次數≧4遍", "hint": "壓路機型式：滾壓次數： 遍"}, {"group": "施工中", "item": "", "std": "AC溫度≧65℃", "hint": "°C"}, {"group": "施工後", "item": "路面保護", "std": "應封閉交通6小時以上或鋪面溫度冷卻至50℃", "hint": "封閉 小時(時間： 午 時 分至 午 時 分)，溫度 ℃"}]}, {"id": "sheetpile", "name": "鋼鈑樁擋土設施施工抽查紀錄表", "no": "表6.27", "items": [{"group": "施工前", "item": "必要樁位之檢測及保護", "std": "確認樁位保護措施", "hint": ""}, {"group": "施工前", "item": "施工位置放樣", "std": "放樣誤差≦5cm", "hint": ""}, {"group": "施工前", "item": "鋼板樁", "std": "□L=7M □L=9M □L=13M 長度容許值+5cm", "hint": ""}, {"group": "施工中", "item": "鋼板樁打樁方式", "std": "採用足夠能量之振動鎚或其它適當機具，相鄰樁間應完全聯鎖，垂直打入", "hint": ""}, {"group": "施工中", "item": "鋼板樁打設時間", "std": "打設位置60m範圍內有不足7天齡期混凝土不得打設", "hint": ""}, {"group": "施工中", "item": "水平支撐架設時機", "std": "開挖至預定安裝支撐構件底部[60cm]以內", "hint": ""}, {"group": "施工中", "item": "支撐構件間或構件與支撐面間之接合", "std": "緊密連接", "hint": ""}, {"group": "施工後", "item": "支撐拔樁時機", "std": "達設計強度時80％/底板澆置後至少48小時", "hint": ""}, {"group": "施工後", "item": "拔樁後空隙處理", "std": "以□CLSM□水泥砂漿□砂回填", "hint": ""}]}, {"id": "gate", "name": "閘門安裝施工抽查紀錄表", "no": "表6.28", "items": [{"group": "", "item": "放樣", "std": "預埋件位置誤差3mm內", "hint": ""}, {"group": "", "item": "開孔", "std": "結構補強及預留管確認", "hint": ""}, {"group": "", "item": "高程", "std": "依設計圖說(附圖)", "hint": ""}, {"group": "", "item": "組裝位置", "std": "依設計圖說(附圖)", "hint": ""}, {"group": "", "item": "門框寬度", "std": "W= mm", "hint": ""}, {"group": "", "item": "鋼板厚度", "std": "T= mm", "hint": ""}, {"group": "", "item": "安裝後檢查", "std": "是否穩固", "hint": ""}]}, {"id": "fence", "name": "施工圍籬工程施工抽查紀錄表", "no": "表6.29", "items": [{"group": "施工前", "item": "圍籬施作型式", "std": "全阻隔式(200*240cm)", "hint": ""}, {"group": "施工中", "item": "組合角鋼", "std": "L=40*40*3mm", "hint": ""}, {"group": "施工中", "item": "防溢座", "std": "混凝土強度:140kgf/cm2", "hint": ""}, {"group": "施工中", "item": "LED警示燈", "std": "每隔360cm", "hint": ""}, {"group": "完成後", "item": "是否穩固", "std": "穩固", "hint": ""}]}, {"id": "scaffold", "name": "施工架(含支撐架)施工抽查紀錄表", "no": "表6.30", "items": [{"group": "施工前", "item": "材料", "std": "需符合CNS4750 A2670規定或其他重型支撐規格", "hint": ""}, {"group": "施工前", "item": "支撐計算", "std": "是否技師簽證機關核准", "hint": ""}, {"group": "施工中", "item": "地坪", "std": "需平整或PC鋪面", "hint": ""}, {"group": "施工中", "item": "工作臺寬度", "std": "40cm以上", "hint": ""}, {"group": "施工中", "item": "施工架組立", "std": "交叉拉桿下拉桿", "hint": ""}, {"group": "施工中", "item": "防護網", "std": "須設置", "hint": ""}, {"group": "完成後", "item": "是否穩固", "std": "穩固", "hint": ""}]}, {"id": "marking", "name": "標線工程施工抽查紀錄表", "no": "表6.31", "items": [{"group": "施工前", "item": "材料各項性能", "std": "符合設計圖及施工規範", "hint": ""}, {"group": "施工前", "item": "熱拌爐標線機性能", "std": "保持正常狀態", "hint": ""}, {"group": "施工中", "item": "施工路面清潔乾燥", "std": "潔淨乾燥油脂清除", "hint": ""}, {"group": "施工中", "item": "黏層劑塗佈", "std": "澆佈均勻約0.14kg/m2", "hint": ""}, {"group": "施工中", "item": "標線標繪試繪", "std": "加熱溫度、黏性良好、流動性及工作度佳", "hint": ""}, {"group": "施工中", "item": "熱拌漆溫度", "std": "160-220℃", "hint": ""}, {"group": "施工中", "item": "外加反光玻璃珠", "std": "30%以上", "hint": ""}, {"group": "施工中", "item": "標線標繪厚度", "std": "2㎜", "hint": ""}, {"group": "施工後", "item": "標線表面光色", "std": "完成後之標線，無論在白天或晚上均應有顯明色彩", "hint": ""}, {"group": "施工後", "item": "標線表面", "std": "無凹凸龜裂", "hint": ""}]}, {"id": "ccp", "name": "CCP地質改良施工抽查紀錄表", "no": "表6.32", "items": [{"group": "施工前", "item": "地上與地下障礙物是否清除", "std": "目視判斷", "hint": ""}, {"group": "施工中", "item": "改良位置放樣與佈孔", "std": "依設計圖說", "hint": ""}, {"group": "施工中", "item": "配比是否符合規定", "std": "依設計圖說之規定", "hint": ""}, {"group": "施工中", "item": "樁位偏差", "std": "不得≧樁徑之1/10", "hint": ""}, {"group": "施工中", "item": "垂直度許可差", "std": "許可差不得大於1/200", "hint": ""}, {"group": "施工中", "item": "高程許可差", "std": "其許可差不得≧5㎝", "hint": ""}, {"group": "施工中", "item": "鑽桿迴旋速度", "std": "15-20RPM", "hint": ""}, {"group": "施工中", "item": "鑽桿之上升速度是否符合規定", "std": "鑽桿上昇速5cm/6se", "hint": ""}, {"group": "施工中", "item": "噴漿壓力是否符合規定", "std": "180~200kg/cm2", "hint": ""}, {"group": "施工後", "item": "排水及廢土處理", "std": "注入處之湧水及廢泥利用/無利用合法清運處理", "hint": ""}]}, {"id": "soilimp", "name": "地質改良施工抽查紀錄表", "no": "表6.33", "items": [{"group": "", "item": "地上與地下障礙物是否清除", "std": "目視判斷", "hint": ""}, {"group": "", "item": "改良位置放樣與佈孔", "std": "依設計圖說", "hint": ""}, {"group": "", "item": "配比是否符合規定", "std": "依設計圖說之規定", "hint": ""}, {"group": "", "item": "樁位偏差", "std": "不得≧樁徑之1/10", "hint": ""}, {"group": "", "item": "垂直度許可差", "std": "許可差不得大於1/40", "hint": ""}, {"group": "", "item": "高程許可差", "std": "其許可差不得≧5㎝", "hint": ""}, {"group": "", "item": "鑽桿迴旋速度", "std": "不得大於15圈/min", "hint": ""}, {"group": "", "item": "鑽桿之上升速度是否符合規定", "std": "鑽桿上昇速度4~6sec/5cm", "hint": ""}, {"group": "", "item": "噴漿壓力是否符合規定", "std": "噴射泵送壓力應大於80~100kgf/cm2", "hint": ""}, {"group": "", "item": "噴嘴壓力", "std": "噴水壓力維持在10~30kgf/cm2之間", "hint": ""}, {"group": "", "item": "排水及廢土處理", "std": "注入處之湧水及廢泥利用基地內蓄水", "hint": ""}]}, {"id": "prebored", "name": "預壘PC樁施工抽查紀錄表", "no": "表6.34", "items": [{"group": "施工前", "item": "施工順序", "std": "不可相鄰施作", "hint": ""}, {"group": "施工前", "item": "放樣", "std": "依圖說位置檢核個樁號位置(誤差正負7.5cm)", "hint": ""}, {"group": "施工前", "item": "預壘樁口徑", "std": "60cm", "hint": ""}, {"group": "施工前", "item": "鋼筋籠綁紮", "std": "依圖說", "hint": ""}, {"group": "施工中", "item": "水泥砂漿澆置", "std": "澆置前確認鑽孔深度拔起注入水泥砂漿", "hint": ""}, {"group": "施工中", "item": "灌漿壓力", "std": "大於2.1kg/cm2", "hint": ""}, {"group": "施工中", "item": "鋼筋籠吊放完成", "std": "依圖說", "hint": ""}, {"group": "施工中", "item": "垂直度", "std": "<1/75", "hint": ""}, {"group": "施工後", "item": "灌漿完成面確認", "std": ">現場地面高程", "hint": ""}, {"group": "施工後", "item": "材料堆置場地", "std": "不影響施工及出入動線符合材料堆置地點推放，並以枕木墊高、加蓋帆布", "hint": ""}]}, {"id": "coupler", "name": "續接器工程施工抽查紀錄表", "no": "表6.35", "items": [{"group": "施工前", "item": "進場鋼筋之材質、鋼筋外觀", "std": "清潔、無油垢、無生鏽", "hint": ""}, {"group": "施工前", "item": "鋼筋儲放位置及方法", "std": "墊高並加蓋帆布", "hint": ""}, {"group": "施工中", "item": "鋼筋續接扭力", "std": "# 8 ： 120 N/m2", "hint": ""}, {"group": "施工中", "item": "鋼筋間距", "std": "# 8 @ 12 cm", "hint": ""}, {"group": "施工中", "item": "搭接位置", "std": "搭接位置是否交錯位置", "hint": ""}]}, {"id": "demolish", "name": "敲除施工抽查紀錄表", "no": "表6.36", "items": [{"group": "施工前", "item": "施工計畫、施工圖", "std": "是否依設計圖及規範製作", "hint": ""}, {"group": "施工前", "item": "打除區選定", "std": "是否依設計圖規範製作", "hint": ""}, {"group": "施工中", "item": "打除順序", "std": "自上部逐步向下部順序進行打除", "hint": ""}, {"group": "施工中", "item": "拆除作業", "std": "依施工放樣拆除線", "hint": ""}, {"group": "施工中", "item": "施工環境", "std": "是否確實灑水措施", "hint": ""}, {"group": "施工中", "item": "施工環境", "std": "是否有揚塵現象產生", "hint": ""}, {"group": "施工後", "item": "拆除範圍確認", "std": "符合拆除範圍", "hint": ""}]}, {"id": "casing", "name": "全套管基樁施工抽查紀錄表", "no": "表6.37", "items": [{"group": "施工前", "item": "樁心檢測", "std": "水平位置偏差＜ 7.5cm", "hint": ""}, {"group": "施工前", "item": "基樁套管直徑", "std": "外徑≧150cm", "hint": ""}, {"group": "施工前", "item": "基樁套管璧厚", "std": "管厚≧16mm", "hint": ""}, {"group": "施工前", "item": "沉澱池設置", "std": "體積需大於 6m×3m×3m", "hint": ""}, {"group": "施工前", "item": "取土", "std": "用取土筒或鯊魚頭取土", "hint": ""}, {"group": "施工前", "item": "套管接合情形", "std": "鎖緊", "hint": ""}, {"group": "施工中", "item": "套管位置偏差", "std": "≦7.5 公分)", "hint": ""}, {"group": "施工中", "item": "鑽掘垂直精度", "std": "＜1/200", "hint": ""}, {"group": "施工中", "item": "基樁長度", "std": "60m〜60.75m", "hint": ""}, {"group": "施工中", "item": "樁底淤泥沈澱量", "std": "＜5㎝", "hint": ""}, {"group": "施工中", "item": "主筋直徑", "std": "32㎜", "hint": ""}, {"group": "施工中", "item": "箍筋直徑", "std": "19㎜", "hint": ""}, {"group": "施工中", "item": "搭接長度", "std": "40D", "hint": ""}, {"group": "施工中", "item": "主筋與箍筋支數", "std": "依施工圖〈如附件〉", "hint": ""}, {"group": "施工中", "item": "主筋長度", "std": "每節 10~16m", "hint": ""}, {"group": "施工中", "item": "箍筋間距", "std": "依施工圖〈如附件〉", "hint": ""}, {"group": "施工中", "item": "鋼筋籠護耳", "std": "每斷面 6 個、間距 3 公尺", "hint": ""}, {"group": "施工中", "item": "坍度試驗", "std": "16cm≦最大坍度≦18cm", "hint": ""}, {"group": "施工中", "item": "氯離子含量試驗", "std": "≦0.15kg/m3", "hint": ""}, {"group": "施工中", "item": "混凝土試體製作", "std": "1 組/75m3", "hint": ""}, {"group": "施工中", "item": "鋼筋籠吊放順序", "std": "依施工圖〈如附件〉", "hint": ""}, {"group": "施工中", "item": "鋼筋籠搭接長度", "std": "10㎝", "hint": ""}, {"group": "施工中", "item": "鋼筋籠鋼筋籠放置", "std": "不碰撞孔壁", "hint": ""}, {"group": "施工中", "item": "基樁完整性", "std": "基樁需完整", "hint": ""}, {"group": "施工後", "item": "樁長", "std": "60m〜60.75m", "hint": ""}, {"group": "施工後", "item": "劣質混凝土清除", "std": "鋼筋需清潔", "hint": ""}, {"group": "施工後", "item": "樁頂鋼筋", "std": "至少埋入基礎 1.8m", "hint": ""}]}, {"id": "wiremesh", "name": "銲接鋼線網、路面鋸切工程施工抽查紀錄表", "no": "表6.38", "items": [{"group": "施工前", "item": "工地職業安全衛生", "std": "施工前1次(準備作業安全抽查紀錄表)。", "hint": ""}, {"group": "施工中", "item": "銲接鋼線網", "std": "無塵垢、傷疤、銹斑、油垢或其他附著物", "hint": ""}, {"group": "施工中", "item": "", "std": "綱目10x10cm，ø=6mm", "hint": ""}, {"group": "施工中", "item": "運送", "std": "現場使用前，應伸展攤平。", "hint": ""}, {"group": "施工中", "item": "＊位置", "std": "應按施工圖所示，正確妥善安置並固定", "hint": ""}, {"group": "施工中", "item": "＊與路緣石間之距離", "std": "與路緣石A型、B型間距離。", "hint": ""}, {"group": "施工中", "item": "隔件或墊塊", "std": "@1~2M，設乙處。", "hint": ""}, {"group": "施工中", "item": "＊搭接", "std": "重疊接頭處，須緊連捆紮，使與鄰接之網片連成一均勻之平面。", "hint": ""}, {"group": "施工中", "item": "", "std": "邊緣及末端應緊密固定。", "hint": ""}, {"group": "施工後", "item": "路面鋸切寬度", "std": "6mm", "hint": ""}, {"group": "施工後", "item": "路面鋸切間距", "std": "60*60cm", "hint": ""}]}], "safety": [{"id": "s66", "name": "一般作業安全及環保抽查表", "no": "表6.46", "items": [{"group": "一般狀況", "item": "注意、警告等安全標誌之設置(含夜間警示燈)", "std": "有注意、警告安全標誌之設置( 含夜間警示燈)", "hint": ""}, {"group": "一般狀況", "item": "安全圍籬設置及維護狀況", "std": "需良好", "hint": ""}, {"group": "一般狀況", "item": "安全帽等防護具配戴狀況", "std": "需配戴", "hint": ""}, {"group": "一般狀況", "item": "環境整潔", "std": "乾淨", "hint": ""}, {"group": "工作場所及通道", "item": "行走通道或工作地面(不可有障礙物、滑溜等)", "std": "行走通道暢通或工作地面乾淨", "hint": ""}, {"group": "工作場所及通道", "item": "採光照明", "std": "光亮", "hint": ""}, {"group": "工作場所及通道", "item": "搬運系統檢查", "std": "順暢", "hint": ""}, {"group": "工作場所及通道", "item": "儲存設施、堆放等檢查", "std": "整齊、墊高", "hint": ""}, {"group": "衛生設備", "item": "有害氣體、塵埃、廢棄物之排除", "std": "需清理", "hint": ""}, {"group": "衛生設備", "item": "噪音、振動防止設施", "std": "不超過 70dB", "hint": ""}, {"group": "衛生設備", "item": "廁所、飲水、盥洗設備、水溝", "std": "需清掃", "hint": ""}, {"group": "災害防止", "item": "防颱措施", "std": "各設施需固定牢固", "hint": ""}, {"group": "災害防止", "item": "一般防水措施", "std": "需有救生衣、救生圈、繩等", "hint": ""}, {"group": "災害防止", "item": "滅火器有效日期", "std": "有效期限內", "hint": ""}, {"group": "災害防止", "item": "易引起火災或爆炸危險之場所嚴禁使用明火或吸菸", "std": "需設置標示", "hint": ""}, {"group": "災害防止", "item": "電氣火災的預防(含靜電)", "std": "各迴路需設置漏電斷路器", "hint": ""}]}, {"id": "s67", "name": "施工架作業安全抽查表", "no": "表6.47", "items": [{"group": "一般規定", "item": "施工架組配作業主管", "std": "施工架組配作業主管在場監督施工", "hint": ""}, {"group": "一般規定", "item": "勞工個人防護具", "std": "正確穿戴安全帽、安全帶、防滑鞋等", "hint": ""}, {"group": "一般規定", "item": "材料規格尺寸", "std": "符合或優於 CNS4750 標準且不得損壞、變形、腐蝕", "hint": ""}, {"group": "墜落防止", "item": "安全母索", "std": "架設高 1.1 公尺之 6mm 鋼索安全母索，組裝、拆卸人員一律使用安全帶", "hint": ""}, {"group": "墜落防止", "item": "上下設備", "std": "高差1.5 公尺作業場所設置安全上下設備，並於任一處步行至最近上下設備之距離，應在 30 公尺以下", "hint": ""}, {"group": "墜落防止", "item": "交叉拉桿", "std": "內、外側應設置交叉拉桿，高度 2公尺以上之施工架內、外側應增設下拉桿", "hint": ""}, {"group": "墜落防止", "item": "踏板", "std": "踏板縫隙不得大於 3 公分，應有金屬扣鎖及防脫落鈎", "hint": ""}, {"group": "墜落防止", "item": "施工架兩端立架及轉角處", "std": "施工架兩端立架及轉角處應設護欄", "hint": ""}, {"group": "墜落防止", "item": "施工架與結構體間之開口", "std": "舖設狹長型安全網", "hint": ""}, {"group": "墜落防止", "item": "載重限制", "std": "明顯易見之處明確標示載重限制", "hint": ""}, {"group": "防止崩塌", "item": "施工架基腳", "std": "基礎地面應平整，且夯實緊密，並襯以適當材質之墊材", "hint": ""}, {"group": "防止崩塌", "item": "施工架構件之連接", "std": "插銷及腳柱接頭鎖固", "hint": ""}]}, {"id": "s68", "name": "移動式起重機及吊掛作業安全抽查表", "no": "表6.48", "items": [{"group": "一般規定", "item": "天氣狀況", "std": "風向袋＜90∘，未發布豪雨特報", "hint": ""}, {"group": "一般規定", "item": "起重機具檢查合格", "std": "移動式起重機檢查合格證", "hint": ""}, {"group": "一般規定", "item": "操作人員合格證照", "std": "操作人員合格證、吊掛人員合格證", "hint": ""}, {"group": "一般規定", "item": "作業範圍警示", "std": "指派專人負責運轉指揮信號，並於吊掛半徑內人員禁止進入", "hint": ""}, {"group": "物體飛落", "item": "負載鋼索應良好", "std": "無嚴重斷線、腐蝕、磨損、扭曲", "hint": ""}, {"group": "物體飛落", "item": "移動式起重機吊具", "std": "吊車設置過捲揚裝置、夾具設置防脫裝置", "hint": ""}, {"group": "感電防止", "item": "如接近高壓電線必須絕緣包覆", "std": "包覆絕緣保護套", "hint": ""}, {"group": "感電防止", "item": "高壓電線保持安全距離", "std": "保持距離大於 2 公尺", "hint": ""}]}, {"id": "s69", "name": "模板作業安全抽查表", "no": "表6.49", "items": [{"group": "一般規定", "item": "模板支撐結構計算", "std": "經技師簽證並核定完成", "hint": ""}, {"group": "一般規定", "item": "模板支撐作業主管", "std": "模板支撐作業主管在場監督", "hint": ""}, {"group": "一般規定", "item": "勞工個人防護具", "std": "正確穿戴安全帽、手套等", "hint": ""}, {"group": "一般規定", "item": "模板表面", "std": "表面平整，無突出之鐵釘", "hint": ""}, {"group": "一般規定", "item": "模板存放", "std": "模板不得堆置於勞工作業動線或施工架上", "hint": ""}, {"group": "墜落防止", "item": "地面及牆面開口設置護欄", "std": "護欄高度大於 90cm，如未能設置護欄則設安全母索並配戴安全帶", "hint": ""}, {"group": "墜落防止", "item": "安全上下設備", "std": "高差 1.5m 作業場所設置安全上下設備", "hint": ""}, {"group": "崩塌防止", "item": "施工架是否穩固", "std": "符合 CNS4750", "hint": ""}, {"group": "崩塌防止", "item": "排架（框式施工架）模板支撐之支柱", "std": "設置交叉斜撐材、水平繫條、橫架、鋼製頂板。支撐底部應以可調型基腳座鈑調整在同一水平面", "hint": ""}, {"group": "崩塌防止", "item": "模板斜撐", "std": "模板斜撐間距≦2M", "hint": ""}, {"group": "感電防止", "item": "分電盤", "std": "安裝高速型漏電斷路器", "hint": ""}]}, {"id": "s70", "name": "鋼筋作業安全抽查表", "no": "表6.50", "items": [{"group": "一般規定", "item": "個人防護具", "std": "作業人員佩戴安全帽、手套等個人防護具", "hint": ""}, {"group": "一般規定", "item": "施工動線", "std": "利用鋼筋結構作為通道時表面應鋪設木板", "hint": ""}, {"group": "一般規定", "item": "施工環境", "std": "暴露之鋼筋尖端應彎曲或加蓋", "hint": ""}, {"group": "飛落防止", "item": "移動式起重機", "std": "一機三證查證、設有防滑舌片及過捲裝置", "hint": ""}, {"group": "飛落防止", "item": "吊掛作業", "std": "作業範圍警示、禁止使用鋼筋作為起重支架", "hint": ""}, {"group": "墜落防止", "item": "作業空間", "std": "2m以上作業應設置安全工作台", "hint": ""}, {"group": "墜落防止", "item": "地面及牆面開口設置護欄", "std": "護欄高度大於 90cm，如未能設置護欄則設安全母索並配戴安全帶", "hint": ""}, {"group": "墜落防止", "item": "安全上下設備", "std": "高差 1.5m 作業場所設置安全上下設備", "hint": ""}, {"group": "感電防止", "item": "臨時用電", "std": "需經漏電斷路器並裝設接地線", "hint": ""}]}, {"id": "s71", "name": "混凝土澆置作業安全抽查表", "no": "表6.51", "items": [{"group": "一般規定", "item": "勞工個人防護具", "std": "正確穿戴安全帽、手套等", "hint": ""}, {"group": "一般規定", "item": "工地出入口", "std": "指定安全出入口並且人車分道", "hint": ""}, {"group": "一般規定", "item": "混凝土車動線", "std": "專人引導預拌混凝土車動線並設置交通錐、連桿警示", "hint": ""}, {"group": "墜落防止", "item": "地面及牆面開口設置護欄", "std": "護欄高度大於 90cm，如未能設置護欄則設安全母索並配戴安全帶", "hint": ""}, {"group": "墜落防止", "item": "安全上下設備", "std": "高差 1.5m 作業場所設置安全上下設備", "hint": ""}, {"group": "崩塌防止", "item": "模板支撐", "std": "模板支撐作業主管詳細檢查模板支撐各部份之連接及斜撐是否安全", "hint": ""}, {"group": "崩塌防止", "item": "混凝土輸送管", "std": "需以鐵線固定，並加墊輪胎吸收震動，並不以施工架作為固定混凝土輸送管", "hint": ""}, {"group": "感電防止", "item": "如接近高壓電線必須絕緣包覆", "std": "包覆絕緣保護套", "hint": ""}, {"group": "感電防止", "item": "高壓電線保持安全距離", "std": "保持距離大於 2 公尺", "hint": ""}]}, {"id": "s72", "name": "電氣作業安全抽查表", "no": "表6.52", "items": [{"group": "乙炔、氧氣熔接作業", "item": "乙炔、氧氣容器鋼瓶使用時，是否加以固定。", "std": "加以固定", "hint": ""}, {"group": "乙炔、氧氣熔接作業", "item": "乙炔、氧氣容器鋼瓶搬運時，是否溫度保持攝氏 40 度以下。", "std": "保持攝氏40 度以下", "hint": ""}, {"group": "乙炔、氧氣熔接作業", "item": "乙炔、氧氣容器鋼瓶搬運時，是否使用專用手推車務求妥當直立。", "std": "使用專用手推車及妥當直立", "hint": ""}, {"group": "乙炔、氧氣熔接作業", "item": "乙炔、氧氣容器鋼瓶搬運時，以手移動容器是否確保護蓋旋緊後直立移動。", "std": "確保護蓋旋緊及直立移動", "hint": ""}, {"group": "乙炔、氧氣熔接作業", "item": "乙炔、氧氣容器吊起搬運不得直接用吊鏈繩子等直接吊運。", "std": "不得直接用吊鏈繩子吊運", "hint": ""}, {"group": "乙炔、氧氣熔接作業", "item": "乙炔、氧氣容器裝車或卸車，應確知護蓋旋緊後才進行，卸車時務必使用緩衝板如輪胎。", "std": "卸車時務必使用緩衝板", "hint": ""}, {"group": "乙炔、氧氣熔接作業", "item": "乙炔、氧氣容器鋼瓶儲存時，是否將盛裝容器和空容器分區放置。", "std": "盛裝容器和空容器分區放置", "hint": ""}, {"group": "乙炔、氧氣熔接作業", "item": "作業勞工是否使用個人防護器具（護目鏡、隔熱手套）。", "std": "使用個人防護器具", "hint": ""}, {"group": "乙炔、氧氣熔接作業", "item": "熔接作業時是否採取必要之防火措施。", "std": "滅火器", "hint": ""}, {"group": "焊接作業", "item": "交流電焊機電源線是否從開關箱下方進入且門可鎖上。", "std": "電源線從開關箱下方進入", "hint": ""}, {"group": "焊接作業", "item": "交流電焊機電源側開關箱接點是否使用端子且鎖緊。", "std": "使用端子且鎖緊", "hint": ""}, {"group": "焊接作業", "item": "交流電焊機電源側是否經漏電斷路器。", "std": "經漏電斷路器", "hint": ""}, {"group": "焊接作業", "item": "交流電焊機二次側是否加裝自動電擊防止裝置。", "std": "加裝自動電擊防止裝置", "hint": ""}, {"group": "焊接作業", "item": "作業勞工是否使用個人防護器具（護目鏡、隔熱手套）。", "std": "使用個人防護器具", "hint": ""}, {"group": "焊接作業", "item": "熔接作業時是否採取必要之防火措施。", "std": "接地及滅火器", "hint": ""}]}, {"id": "s73", "name": "鄰水作業安全抽查表", "no": "表6.53", "items": [{"group": "", "item": "施工廠商自動檢查", "std": "作業主管實施自動檢查完妥(安全檢核表)", "hint": ""}, {"group": "", "item": "危害告知", "std": "進場施工前實施預知危險活動", "hint": ""}, {"group": "", "item": "防災防汛演練", "std": "鄰水作業實際情形演練", "hint": ""}, {"group": "", "item": "防護具佈置", "std": "個人防護具穿戴（安全帽、救生衣、救生圈、救生繩索等防護具）", "hint": ""}, {"group": "", "item": "專責警戒人員", "std": "選任專責警戒人員，隨時與主辦機關或相關機關連絡，並監看河川水位高度", "hint": ""}, {"group": "", "item": "設置水尺", "std": "警戒水位撤離水位", "hint": ""}, {"group": "", "item": "作業連絡系統", "std": "無線連絡器材、連絡信號、連絡人員等", "hint": ""}, {"group": "", "item": "通報系統", "std": "通報系統之通報單位、救援單位等之連絡人員姓名、電話等，應揭示於工務所顯明易見處", "hint": ""}]}, {"id": "s74", "name": "個人防護措施安全抽查表", "no": "表6.54", "items": [{"group": "", "item": "工作場所地面是否保持不致使勞工跌倒、滑倒、踩傷等安全狀態或採必要之預防措施。", "std": "地面保持乾燥", "hint": ""}, {"group": "", "item": "勞工使用之個人防護具或防護器具，是否保持清潔，並予以必要之消毒。", "std": "保持清潔", "hint": ""}, {"group": "", "item": "勞工使用之個人防護具或防護器具，是否經常檢查保持其性能，不用時並妥為保存。", "std": "保持性能並妥為保存", "hint": ""}, {"group": "", "item": "勞工使用之個人防護具或防護器具，是否準備足夠數量。", "std": "準備足夠數量", "hint": ""}, {"group": "", "item": "個人使用之護具是否設置與作業勞工人數相同或以上數量，並以個人專用為原則。", "std": "以個人專用為原則", "hint": ""}, {"group": "", "item": "於工作場所有物體墜落之虞者，是否設置防止物體飛落之設備供給安全帽等護具予勞工使用。", "std": "設置防止物體飛落之設備", "hint": ""}, {"group": "", "item": "工地現場作業勞工是否配戴安全帽。", "std": "配戴安全帽", "hint": ""}, {"group": "", "item": "勞工在地面二公尺以上從事作業有墜落之虞者，有無安全網等措施或安全帽、安全帶等防護具。", "std": "二公尺以上作業有安全網等措施或安全帽、安全帶等防護具", "hint": ""}, {"group": "", "item": "護欄之設置其高度是否高於 90 公分，並設置上、中欄杆腳趾板及桿等構材，且是否為固定式。", "std": "護欄高度需高於 90 公分並設置上、中欄杆腳趾板", "hint": ""}, {"group": "", "item": "是否有參照工作場所分佈狀況分設急救藥品及器材。", "std": "設置急救藥品及器材", "hint": ""}]}, {"id": "s75", "name": "電氣設備作業安全抽查表", "no": "表6.55", "items": [{"group": "臨時用電開關箱", "item": "臨時用電開關箱位置是否設置滅火器。", "std": "設置滅火器", "hint": ""}, {"group": "臨時用電開關箱", "item": "臨時用電開關箱體是否完好無缺。", "std": "箱體完好無缺", "hint": ""}, {"group": "臨時用電開關箱", "item": "臨時用電開關箱是否經常保持關閉，上鎖。", "std": "保持關閉上鎖", "hint": ""}, {"group": "臨時用電開關箱", "item": "臨時用電開關箱是否設立警示標語。", "std": "設立警示標語", "hint": ""}, {"group": "臨時用電開關箱", "item": "臨時用電開關箱裝設與保養是否指派電氣技術人員擔任。", "std": "須由電氣技術人員擔任", "hint": ""}, {"group": "臨時用電開關箱", "item": "臨時用電開關箱內用電設備是否固定妥當。", "std": "需固定妥當", "hint": ""}, {"group": "臨時用電開關箱", "item": "臨時用電開關箱配線是否清潔，接線處是否使用端子且鎖緊。", "std": "需清潔，接線處使用端子且鎖緊", "hint": ""}, {"group": "臨時用電開關箱", "item": "臨時用電開關箱內是否設置插座。", "std": "設置插座", "hint": ""}, {"group": "臨時用電開關箱", "item": "臨時用電開關箱內每迴路是否設置漏電斷路器。", "std": "設置漏電斷路器", "hint": ""}, {"group": "臨時用電開關箱", "item": "漏電斷路器功能是否正常。", "std": "漏電斷路器功能正常", "hint": ""}, {"group": "臨時用電開關箱", "item": "電源開關功能是否正常。", "std": "電源開關功能正常", "hint": ""}, {"group": "臨時用電開關箱", "item": "接地線功能是否正常。", "std": "接地線功能正常", "hint": ""}, {"group": "臨時用電開關箱", "item": "接地線是否實施接地絕緣測試。", "std": "接地電阻 10Ω以下設備絕緣電阻1Ω以上", "hint": ""}, {"group": "電氣作業", "item": "電線是否架高且避免浸水，防止感電。", "std": "架高避免浸水", "hint": ""}, {"group": "電氣作業", "item": "電線是否從開關箱下方進入且門可鎖上。", "std": "電線由下而上", "hint": ""}, {"group": "電氣作業", "item": "電線接點是否使用端子且鎖緊。", "std": "使用端子鎖緊", "hint": ""}, {"group": "電氣作業", "item": "是否使用插座接用電源。", "std": "使用插座", "hint": ""}]}, {"id": "s76", "name": "安全護欄作業安全抽查表", "no": "表6.56", "items": [{"group": "", "item": "安全護欄設置高度是否為 90 公分以上。", "std": "高度需 90 公分以上", "hint": ""}, {"group": "", "item": "安全護欄是否設置上、中欄杆。", "std": "設置上、中欄杆", "hint": ""}, {"group": "", "item": "安全護欄是否設置警告標誌。", "std": "設置警告標誌", "hint": ""}, {"group": "", "item": "安全護欄臨時取下於開口邊緣作業時，是否使用安全帶。", "std": "使用安全帶", "hint": ""}, {"group": "", "item": "安全護欄門柵是否上鎖管制。", "std": "門柵需上鎖管制", "hint": ""}, {"group": "", "item": "安全護欄設置強度是否符合標準。", "std": "強度大於 75KG", "hint": ""}, {"group": "", "item": "安全護欄設置鋼管尺寸是否為 11/4”鐵管。", "std": "鋼管尺寸 11/4”", "hint": ""}, {"group": "", "item": "安全護欄設置位置是否遺漏。", "std": "不可有遺漏", "hint": ""}, {"group": "", "item": "已設置安全護欄位置是否損壞。", "std": "不可損壞", "hint": ""}]}, {"id": "s77", "name": "局限空間/缺氧危險作業安全抽查表", "no": "表6.57", "items": [{"group": "", "item": "是否設置適當通風設備，並維持運轉", "std": "風量已足夠風管已延至井底", "hint": ""}, {"group": "", "item": "是否置備氧氣、硫化氫、一氧化碳及可燃性氣體等測定儀器，並隨時監測", "std": "置備氧氣、硫化氫、一氧化碳及可燃性氣體等測定儀器", "hint": ""}, {"group": "", "item": "是否於作業時指定缺氧作業主管從事監督及管理", "std": "缺氧作業主管從事監督及管理", "hint": ""}, {"group": "", "item": "是否依規定申請局限空間作業進入許可，並獲核准施工。", "std": "申請局限空間作業進入許可並核准施工", "hint": ""}, {"group": "", "item": "是否指派監視人員隨時監視作業狀況，及設置急救人員", "std": "設置監視人員設置急救人員", "hint": ""}, {"group": "", "item": "作業人員與外部連繫設備及方法", "std": "使用呼叫器或對講機其他", "hint": ""}, {"group": "", "item": "是否於局限空間(缺氧危險)作業場所公告注意事項", "std": "公告注意事項", "hint": ""}, {"group": "", "item": "是否實施局限空間作業(缺氧危險)安全衛生勞工教育訓練 (至少 3 小時)", "std": "實施教育訓練(至少 3 小時)", "hint": ""}, {"group": "", "item": "是否置備個人防護具及安全設備(如安全帶、安全索、空氣呼吸器….)", "std": "置備個人防護具及安全設備", "hint": ""}, {"group": "", "item": "垂直固定梯、局限空間等高處或傾斜面移動，是否採用符合國家標準 14253 規定之背負式安全帶及捲揚式防墜器", "std": "採用規定之背負式安全帶及捲揚式防墜器", "hint": ""}, {"group": "", "item": "作業區域超出監視人員目視範圍者，應使勞工佩戴可偵測人員活動情形之裝置", "std": "佩戴可偵測人員活動情形之裝置", "hint": ""}]}, {"id": "s81", "name": "汛期工地防災減災抽查紀錄表", "no": "表6.60", "items": [{"group": "", "item": "防救災文件資料", "std": "設計圖說、施工計畫、防汛應變計畫、防救災資源清冊、開口契約、緊急連繫及通報電話等防救災相關文件資料應置於工地防救災應變場所備用。", "hint": ""}, {"group": "", "item": "防救災措施應變準備", "std": "確保應變、搶險及搶修等組織及相關器材（人員、機具、材料、通訊設備及急救箱等）之立即到位及正常運作功能。", "hint": ""}, {"group": "", "item": "工地臨時構造物", "std": "施工圍籬、支撐架、鷹架、防護網、告示牌等臨時構造物應加強牢固；如係設於人口密集地區經評估無法確保設施安全時，應事先予以拆除，以預防坍塌及墜落情事發生。", "hint": ""}, {"group": "", "item": "工地排水設施", "std": "工區及週遭之排水設施應予清理，保持暢通，並確保與整體排水系統之連接功能正常。", "hint": ""}, {"group": "", "item": "工地開挖及土石挖填方", "std": "對基礎、工作井開挖、土石挖填方、山坡地水土保持設施部分應進行檢查及監控，並加強相關安全保護措施。", "hint": ""}, {"group": "", "item": "工地水文及邊坡變化", "std": "加強觀測工區毗鄰地下水、河川、野溪之水位、流量、濁度等水文情形，與山坡地之邊坡、土石、林木、構造物等變化情形，適時採取停工及疏散措施。", "hint": ""}, {"group": "", "item": "工地防汛缺口", "std": "所有防汛缺口均應予確實封堵，砂包、擋水鋼板、封水牆等臨時性防洪設施應予補強；對於潛在淹水並有需要保全之工區，應妥為布設抽水機具及止水材料。", "hint": ""}, {"group": "", "item": "工地施工器材", "std": "施工材料、機具、設備及危險物品均應置於安全地點並妥為固定；土石方應妥為堆置處理及覆蓋，以避免崩塌或下移。", "hint": ""}]}]};</script>
+<script>/* 極簡 DOCX 產生器：不需網路、不需外部函式庫。
+   產出標楷體 / Times New Roman、A4 直式的 Word 檔，支援表格（合併儲存格）與 JPEG 照片。 */
+(function (global) {
+  'use strict';
+  const X = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ---------- ZIP（store，不壓縮；照片本身已是 JPEG） ----------
+  const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(files, mime) {
+    const enc = new TextEncoder(); const parts = [], central = []; let offset = 0;
+    for (const f of files) {
+      const name = enc.encode(f.name); const data = typeof f.data === 'string' ? enc.encode(f.data) : f.data; const crc = crc32(data);
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+      lh.setUint16(12, 0x21, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+      lh.setUint16(26, name.length, true);
+      parts.push(new Uint8Array(lh.buffer), name, data);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+      ch.setUint16(14, 0x21, true); ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+      ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+      central.push(new Uint8Array(ch.buffer), name);
+      offset += 30 + name.length + data.length;
+    }
+    const cdSize = central.reduce((a, b) => a + b.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: mime });
+  }
+
+  // ---------- 文字與段落 ----------
+  function rPr(o) {
+    o = o || {};
+    return '<w:rPr>' + (o.b ? '<w:b/><w:bCs/>' : '') + (o.u ? '<w:u w:val="single"/>' : '') +
+      (o.color ? `<w:color w:val="${o.color}"/>` : '') +
+      (o.sz ? `<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>` : '') + '</w:rPr>';
+  }
+  function run(text, o) {
+    const rp = rPr(o);
+    return String(text == null ? '' : text).split('\n').map((l, i) =>
+      (i ? `<w:r>${rp}<w:br/></w:r>` : '') + `<w:r>${rp}<w:t xml:space="preserve">${X(l)}</w:t></w:r>`).join('');
+  }
+  // P(text 或 [runs xml], opts)
+  function P(content, o) {
+    o = o || {};
+    const runs = Array.isArray(content) ? content.join('') : run(content, o);
+    const ppr = '<w:pPr>' + (o.keepNext ? '<w:keepNext/>' : '') + (o.pageBreakBefore ? '<w:pageBreakBefore/>' : '') +
+      `<w:spacing w:before="${o.before || 0}" w:after="${o.after || 0}" w:line="${o.line || 280}" w:lineRule="auto"/>` +
+      (o.indent ? `<w:ind w:left="${o.indent}"/>` : '') +
+      (o.align ? `<w:jc w:val="${o.align}"/>` : '') + '</w:pPr>';
+    return `<w:p>${ppr}${runs}</w:p>`;
+  }
+
+  // ---------- 表格 ----------
+  // rows: [[cell,...], ...]；cell: 字串 或 {t, xml, span, vm:'restart'|'continue', align, va, b, sz, shade}
+  function table(widths, rows, o) {
+    o = o || {};
+    const total = widths.reduce((a, b) => a + b, 0);
+    const bd = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(s => `<w:${s} w:val="single" w:sz="6" w:space="0" w:color="000000"/>`).join('');
+    let xml = `<w:tbl><w:tblPr><w:tblW w:w="${total}" w:type="dxa"/><w:jc w:val="center"/><w:tblLayout w:type="fixed"/><w:tblBorders>${bd}</w:tblBorders>` +
+      `<w:tblCellMar><w:top w:w="30" w:type="dxa"/><w:left w:w="70" w:type="dxa"/><w:bottom w:w="30" w:type="dxa"/><w:right w:w="70" w:type="dxa"/></w:tblCellMar></w:tblPr>` +
+      `<w:tblGrid>${widths.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`;
+    for (const r of rows) {
+      const cells = r.cells || r;
+      xml += '<w:tr><w:trPr><w:cantSplit/>' + (r.h ? `<w:trHeight w:val="${r.h}" w:hRule="${r.hRule || 'atLeast'}"/>` : '') + (r.header ? '<w:tblHeader/>' : '') + '</w:trPr>';
+      let ci = 0;
+      for (const c0 of cells) {
+        const c = (typeof c0 === 'object' && c0 !== null) ? c0 : { t: c0 };
+        const span = c.span || 1;
+        const w = widths.slice(ci, ci + span).reduce((a, b) => a + b, 0); ci += span;
+        const body = c.xml || P(c.t == null ? '' : c.t, { align: c.align, b: c.b, sz: c.sz || o.sz, line: c.line });
+        xml += `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>` + (span > 1 ? `<w:gridSpan w:val="${span}"/>` : '') +
+          (c.vm ? (c.vm === 'restart' ? '<w:vMerge w:val="restart"/>' : '<w:vMerge/>') : '') +
+          (c.shade ? `<w:shd w:val="clear" w:color="auto" w:fill="${c.shade}"/>` : '') +
+          `<w:vAlign w:val="${c.va || 'center'}"/></w:tcPr>${body}</w:tc>`;
+      }
+      xml += '</w:tr>';
+    }
+    return xml + '</w:tbl>';
+  }
+
+  // ---------- 文件 ----------
+  class Doc {
+    constructor() { this.body = []; this.media = []; this.nid = 1; }
+    add(...xml) { this.body.push(...xml); return this; }
+    pageBreak() { this.body.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>'); return this; }
+    // bytes: Uint8Array(JPEG)；回傳可放進段落的 run xml
+    image(bytes, pxW, pxH, maxWcm, maxHcm) {
+      const id = this.nid++; const rid = 'rIdImg' + id; const name = `image${id}.jpeg`;
+      this.media.push({ name, bytes, rid });
+      let wcm = maxWcm, hcm = maxWcm * pxH / pxW;
+      if (hcm > maxHcm) { hcm = maxHcm; wcm = maxHcm * pxW / pxH; }
+      const cx = Math.round(wcm * 360000), cy = Math.round(hcm * 360000);
+      return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="Picture ${id}"/>` +
+        `<wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr>` +
+        `<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">` +
+        `<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="${name}"/><pic:cNvPicPr/></pic:nvPicPr>` +
+        `<pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+        `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>` +
+        `</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+    }
+    blob() {
+      const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+      const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<w:document xmlns:w="${W}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">` +
+        `<w:body>${this.body.join('')}<w:p/>` +
+        `<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1020" w:right="1020" w:bottom="1020" w:left="1020" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>` +
+        `</w:body></w:document>`;
+      const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="${W}"><w:docDefaults><w:rPrDefault><w:rPr>` +
+        `<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="標楷體" w:cs="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-US" w:eastAsia="zh-TW"/>` +
+        `</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>` +
+        `<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>` +
+        `<w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:left w:w="108" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`;
+      const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+        `<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+        this.media.map(m => `<Relationship Id="${m.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${m.name}"/>`).join('') +
+        `</Relationships>`;
+      const ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+        `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>` +
+        `<Default Extension="jpeg" ContentType="image/jpeg"/>` +
+        `<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>` +
+        `<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`;
+      const root = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+        `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+      return zip([
+        { name: '[Content_Types].xml', data: ct },
+        { name: '_rels/.rels', data: root },
+        { name: 'word/document.xml', data: doc },
+        { name: 'word/styles.xml', data: styles },
+        { name: 'word/_rels/document.xml.rels', data: rels },
+        ...this.media.map(m => ({ name: 'word/media/' + m.name, data: m.bytes })),
+      ], 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    }
+  }
+
+  global.DOCX = { Doc, P, run, table, X };
+})(window);
+</script>
+<script>/* 各表單的 Word 版面：依「六塊寮排水 監造計畫(V9 修正三版)」第陸章表格格式 */
+(function (global) {
+  'use strict';
+  const { P, run, table } = global.DOCX;
+  const FULL = 9860; // A4 扣邊界可用寬度（twips）
+
+  // ---------- 日期 ----------
+  function roc(iso, sep) {
+    if (!iso) return sep ? '' : '　　年　　月　　日';
+    const [y, m, d] = iso.split('-').map(Number);
+    return sep ? `${y - 1911}${sep}${String(m).padStart(2, '0')}${sep}${String(d).padStart(2, '0')}` : `${y - 1911}年${m}月${d}日`;
+  }
+  const WEEK = '日一二三四五六';
+  function weekday(iso) { const [y, m, d] = iso.split('-').map(Number); return WEEK[new Date(y, m - 1, d).getDay()]; }
+  const box = on => on ? '■' : '□';
+
+  async function photoBytes(ph) { return new Uint8Array(await ph.blob.arrayBuffer()); }
+
+  function title(t, sub) {
+    const out = [P(t, { align: 'center', b: true, sz: 32, after: 60 })];
+    if (sub) out.push(P(sub, { align: 'right', sz: 20, after: 60 }));
+    return out;
+  }
+
+  // ---------- 施工抽查紀錄表（品質）/ 安全抽查表 ----------
+  function inspectionTables(doc, r, ctx) {
+    const pj = ctx.project; const safety = r.kind === 'safety';
+    const ncr = r.ncrId ? ctx.ncrById(r.ncrId) : null;
+    doc.add(...title(r.tplName, `${r.tplNo ? r.tplNo + '　' : ''}編號：${r.no}`));
+    const hw = [1900, 3100, 1600, 3260];
+    const head = [
+      [{ t: '工程名稱', align: 'center' }, { t: pj.name, span: 3 }],
+      [{ t: '分項工程名稱', align: 'center' }, { t: r.sub, span: 3 }],
+      [{ t: safety ? '抽查位置' : '檢查位置', align: 'center' }, r.location, { t: safety ? '抽查日期' : '檢查日期', align: 'center' }, { t: roc(r.date), align: 'center' }],
+    ];
+    if (!safety) {
+      const st = r.stages || [];
+      head.push([{ t: '施工流程', align: 'center' }, { t: ['施工前', '施工中', '施工後', '隨機抽查'].map(s => box(st.includes(s)) + s).join('　　'), span: 3 }]);
+    }
+    head.push([{ t: safety ? '抽查結果' : '檢查結果', align: 'center' }, { t: safety ? '○抽查合格　　╳有缺失需改正　　／無此抽查項目' : '○檢查合格　　╳有缺失需改正　　／無此檢查項目', span: 3 }]);
+    doc.add(table(hw, head));
+
+    const grouped = r.items.some(it => it.group);
+    let widths, hdr;
+    if (safety) {
+      widths = grouped ? [1000, 2200, 2800, 1100, 1860, 900] : [3200, 2800, 1100, 1860, 900];
+      hdr = [{ t: '抽查項目', span: grouped ? 2 : 1 }, '抽查標準', '抽查結果', '改善處理情形', '備註'];
+    } else {
+      widths = grouped ? [1000, 2000, 2850, 2810, 1200] : [3000, 2850, 2810, 1200];
+      hdr = [{ t: '管理項目', span: grouped ? 2 : 1 }, '抽查標準（定量定性）', '實際抽查情形（敘述抽查值）', '抽查結果'];
+    }
+    const rows = [{ header: true, cells: hdr.map(c => Object.assign(typeof c === 'string' ? { t: c } : c, { align: 'center', b: true, shade: 'E7EEF7' })) }];
+    let prevGroup = null;
+    r.items.forEach(it => {
+      const cells = [];
+      if (grouped) {
+        const same = it.group === prevGroup;
+        cells.push({ t: same ? '' : it.group, vm: same ? 'continue' : 'restart', align: 'center' });
+        prevGroup = it.group;
+      }
+      cells.push(it.item, it.std);
+      if (safety) {
+        cells.push({ t: it.result, align: 'center', sz: 28 }, it.actual, { t: it.result === '╳' && ncr ? ncr.no : (it.note || ''), sz: 20 });
+      } else {
+        cells.push(it.actual, { t: it.result, align: 'center', sz: 28 });
+      }
+      rows.push({ h: 420, cells });
+    });
+    const span = widths.length;
+    const done = ncr && ncr.result === '改善完成';
+    if (safety) {
+      rows.push([{ t: '缺失處理情形', span: grouped ? 2 : 1, align: 'center' }, {
+        span: span - (grouped ? 2 : 1),
+        t: `改善情形：${box(r.items.some(i => i.result === '╳') && done)}已立即改善　${box(ncr && !done && ctx.isOverdue(ncr))}未在期限內改善，依相關規定處理。` + (ncr ? `\n不符合事項追蹤改善表編號：${ncr.no}` : ''),
+      }]);
+    } else {
+      rows.push([{
+        span, line: 300,
+        t: `缺失複查結果：\n${box(done)} 已完成改善。（檢附改善前、中、後之照片）\n${box(ncr && !done)} 未改善完成，檢具「缺失改善追蹤表」進行追蹤改善。${ncr ? '（編號：' + ncr.no + '）' : ''}\n` +
+          `複查日期：${done ? roc(ncr.recheckDate) : '　　年　　月　　日'}　　　複查人員職稱：　　　　　　　　簽名：`,
+      }]);
+      rows.push([{
+        span, sz: 20,
+        t: '備註：\n1.抽查標準及實際檢查情形應具體明確（例：磚砌完成後須不透光）或量化尺寸（例：磚縫7mm~10mm）。\n2.抽查結果合格者註明「○」，不合格者註明「╳」，如無需檢查之項目則打「／」。\n3.本表由監造現場人員實地檢查後覈實記載簽認。',
+      }]);
+    }
+    doc.add(table(widths, rows));
+    doc.add(P(safety ? `監造現場人員：${r.inspector || ''}　　　　　　　　監造主任：` : `監造工地負責(授權)人：　　　　　　　　　　監造現場人員簽名：`, { before: 160 }));
+  }
+
+  // ---------- 施工品質抽查紀錄表（表6.43，未訂表單項目） ----------
+  function generalTables(doc, r, ctx) {
+    const pj = ctx.project; const g = r.general || {};
+    doc.add(...title('施工品質抽查紀錄表', `表6.43　編號：${r.no}`));
+    const w = [2000, 7860];
+    doc.add(table(w, [
+      [{ t: '工程名稱', align: 'center' }, pj.name],
+      [{ t: '查證日期', align: 'center' }, roc(r.date) + (r.location ? `　　位置：${r.location}` : '')],
+      [{ t: '查證項目', align: 'center' }, g.item || r.sub],
+      [{ t: '依據規定', align: 'center' }, g.basis],
+      { h: 2400, cells: [{ t: '查證情形', align: 'center' }, { t: g.situation || '(紀錄檢驗數據及契約規定)', va: 'top' }] },
+      [{ t: '查證結果', align: 'center' }, `${box(g.result === '符合')}符合\n${box(g.result === '不符合')}不符合` + (r.ncrId ? `（不符合事項追蹤改善表編號：${ctx.ncrById(r.ncrId).no}）` : '') + '\n抽驗不符合者，應填具「不符合事項追蹤改善表」限期改正。'],
+      [{ t: '備註', align: 'center' }, { t: '本表僅適用於未訂施工品質抽查紀錄表之項目，已訂定有分項施工品質抽查紀錄表者，應依各分項抽查項目填註各分項抽查紀錄表。', sz: 20 }],
+    ]));
+    doc.add(P('監造工地負責人：　　　　　　　　　　　　監造現場人員簽名：', { before: 160 }));
+  }
+
+  // ---------- 照片頁 ----------
+  async function photoPages(doc, heading, list, ctx) {
+    if (!list.length) return;
+    doc.pageBreak();
+    doc.add(...title(heading));
+    doc.add(P('工程名稱：' + ctx.project.name, { sz: 22, after: 80 }));
+    const rows = [];
+    for (const p of list) {
+      const ph = await ctx.getPhoto(p.id); if (!ph) continue;
+      const img = doc.image(await photoBytes(ph), ph.w, ph.h, 10.6, 7.6);
+      rows.push({
+        h: 4400, cells: [
+          { xml: P([img], { align: 'center' }) },
+          { va: 'top', t: p.text + (ph.caption ? `\n說明：${ph.caption}` : '') + `\n拍攝日期：${roc(ph.takenAt.slice(0, 10))}` },
+        ]
+      });
+    }
+    doc.add(table([6300, 3560], rows, { sz: 22 }));
+  }
+
+  async function addInspection(doc, r, ctx) {
+    if (r.kind === 'general') generalTables(doc, r, ctx); else inspectionTables(doc, r, ctx);
+    const list = [];
+    (r.items || []).forEach(it => (it.photos || []).forEach(id => list.push({
+      id, text: `項目：${it.group ? it.group + '－' : ''}${it.item}\n標準：${it.std}` + (it.actual ? `\n實測：${it.actual}` : '') + (it.result ? `\n結果：${it.result}` : ''),
+    })));
+    (r.photos || []).forEach(id => list.push({ id, text: `${r.tplName}\n位置：${r.location || ''}` }));
+    await photoPages(doc, `${r.tplName}　照片（${r.no}）`, list, ctx);
+  }
+
+  // ---------- 不符合事項追蹤改善表（表6.40）＋ 改善照片（表6.41） ----------
+  async function addNCR(doc, n, ctx) {
+    const pj = ctx.project; const insp = n.inspId ? ctx.inspById(n.inspId) : null;
+    doc.add(...title('不符合事項追蹤改善表', `表6.40　編號：${n.no}`));
+    const w = [2000, 2700, 2300, 2860];
+    const res = n.result || '';
+    doc.add(table(w, [
+      [{ t: '工程名稱', align: 'center' }, { t: pj.name, span: 3 }],
+      [{ t: '監造單位', align: 'center' }, pj.supervisor, { t: '抽查日期', align: 'center' }, roc(n.date)],
+      [{ t: '執行改善單位', align: 'center' }, n.unit, { t: '限定完成改善日期', align: 'center' }, roc(n.deadline)],
+      [{ t: '抽查紀錄表', align: 'center' }, { t: insp ? `${insp.no}　${insp.tplName}　${insp.location || ''}` : '', span: 3 }],
+      { h: 2600, cells: [{ span: 4, va: 'top', t: `缺失具體情形（由監造單位填寫）：\n${n.defects || ''}\n\n監工人員簽名：` }] },
+      { h: 2600, cells: [{ span: 4, va: 'top', t: `缺失發生原因及採取預防措施（由承攬廠商填寫）：\n${n.cause || ''}\n\n採取改善措施（由承攬廠商填寫）：\n${n.measures || ''}\n改善完成日期：${n.doneDate ? roc(n.doneDate) : ''}` }] },
+      [{ t: '承攬廠商代表簽名', align: 'center' }, '品管人員：', { t: '工地負責人：', span: 2 }],
+      [{ t: '缺失改善成果確認（本欄由監造單位填寫）', span: 4, align: 'center', shade: 'E7EEF7', b: true }],
+      [{ span: 4, t: `改善複檢日期：${n.recheckDate ? roc(n.recheckDate) : ''}\n改善結果確認：\n${box(res === '改善完成')} 改善完成\n${box(res === '未完成改善')} 未完成改善（再填寫本表）\n${box(res === '其他')} 其他${n.resultNote ? '：' + n.resultNote : ''}` }],
+      [{ t: '複檢人員簽名：', span: 2 }, { t: '監造工地負責人：', span: 2 }],
+    ]));
+    // 表6.41
+    const phases = [['before', '改善前'], ['during', '改善中'], ['after', '改善後']];
+    const rows = [];
+    for (const [k, label] of phases) {
+      const ids = (n.photos && n.photos[k]) || [];
+      const list = ids.length ? ids : [null];
+      for (const id of list) {
+        const ph = id ? await ctx.getPhoto(id) : null;
+        const img = ph ? doc.image(await photoBytes(ph), ph.w, ph.h, 9.6, 6.2) : '';
+        rows.push({
+          h: 3800, cells: [
+            { xml: P(img ? [img] : '（照片）', { align: 'center' }) },
+            { va: 'top', t: `缺失事項說明：\n${(ph && ph.caption) || firstLine(n.defects)}\n${label}：${ph ? roc(ph.takenAt.slice(0, 10)) : ''}` },
+          ]
+        });
+      }
+    }
+    doc.pageBreak();
+    doc.add(...title('不符合事項追蹤改善照片', `表6.41　編號：${n.no}`));
+    doc.add(table([6300, 3560], [[{ t: '工程名稱：' + pj.name, span: 2 }], ...rows, [{ t: '改善照片表（改善前、後同一角度拍攝）', span: 2, align: 'center' }]], { sz: 22 }));
+  }
+  function firstLine(s) { return String(s || '').split('\n')[0]; }
+
+  // ---------- 不符合事項追蹤管制總表（表6.42） ----------
+  function addNCRSummary(doc, list, ctx) {
+    const pj = ctx.project;
+    doc.add(...title('不符合事項追蹤管制總表', '表6.42'));
+    doc.add(P(`工程名稱：${pj.name}\n監造單位：${pj.supervisor}　　　　日期：${roc(ctx.today)}`, { sz: 22, after: 80 }));
+    const w = [1500, 1300, 2160, 1300, 1300, 1000, 1300];
+    const rows = [{ header: true, cells: ['追蹤改善表編號', '抽查日期', '缺失摘要', '執行改善單位', '限定完成改善日期', '改善複檢日期', '結案日期'].map(t => ({ t, align: 'center', b: true, shade: 'E7EEF7', sz: 20 })) }];
+    list.forEach(n => rows.push([n.no, roc(n.date, '/'), { t: firstLine(n.defects), sz: 20 }, { t: n.unit, sz: 20 }, roc(n.deadline, '/'), roc(n.recheckDate, '/'), roc(n.closedDate, '/')]
+      .map((t, i) => typeof t === 'object' ? t : { t, align: 'center', sz: 20 })));
+    for (let i = list.length; i < 12; i++) rows.push({ h: 420, cells: w.map(() => '') });
+    doc.add(table(w, rows));
+  }
+
+  // ---------- 公共工程監造報表（表2.2） ----------
+  function addDaily(doc, d, ctx) {
+    const pj = ctx.project;
+    doc.add(...title('公共工程監造報表'));
+    doc.add(P(`表報編號：${d.reportNo || ''}`, { sz: 22 }));
+    doc.add(P(`本日天氣：上午：${d.weatherAM || '　　'}　下午：${d.weatherPM || '　　'}　　填報日期：${roc(d.date)}（星期${weekday(d.date)}）`, { sz: 22, after: 60 }));
+    const w = [1300, 1050, 1250, 1300, 1450, 1250, 1300, 960];
+    const S = 20;
+    const c = (t, o) => Object.assign({ t, sz: S, align: 'center' }, o || {});
+    const sec = (head, text, h) => ({ h: h || 1500, cells: [{ span: 8, va: 'top', xml: P([run(head, { b: true, sz: 22 })]) + P(text || '', { sz: 22, line: 300 }) }] });
+    doc.add(table(w, [
+      [c('工程名稱'), c(pj.name, { span: 7, align: 'left' })],
+      [c('契約工期'), c(`${pj.contractDays || '　'}天`), c('開工日期'), c(pj.startDate), c('預定完工日期'), c(pj.plannedEnd), c('實際完工日期'), c(pj.actualEnd || '')],
+      [c('契約變更次數'), c(`${pj.changeCount || '　'}次`), c('工期展延天數'), c(`${pj.extendDays || '　'}天`), c('契約金額'), c(`原契約：${pj.amountOrig || ''}`, { span: 3, align: 'left' })],
+      [c('預定進度(%)'), c(d.plannedPct), c('實際進度(%)'), c(d.actualPct), c(''), c(`變更後契約：${pj.amountNow || ''}`, { span: 3, align: 'left' })],
+      sec('一、工程進行情況（含約定之重要施工項目及數量）：', d.s1),
+      sec('二、監督依照設計圖說及核定施工圖說施工（含約定之檢驗停留點及施工抽查等情形）：', d.s2),
+      sec('三、查核材料規格及品質（含約定之檢驗停留點、材料設備管制及檢（試）驗等抽驗情形）：', d.s3),
+      { h: 1500, cells: [{ span: 8, va: 'top', xml: P([run('四、督導工地職業安全衛生事項：', { b: true, sz: 22 })]) + P(`（一）施工廠商施工前檢查事項辦理情形：${box(d.preCheck !== '未完成')}完成　${box(d.preCheck === '未完成')}未完成\n（二）其他工地安全衛生督導事項：\n${d.s4 || ''}`, { sz: 22, line: 300 }) }] },
+      sec('五、其他約定監造事項（含重要事項紀錄、主辦機關指示及通知廠商辦理事項等）：', d.s5),
+      { h: 700, cells: [{ span: 8, va: 'top', t: '監造單位簽章：', sz: 22 }] },
+      [c('註：'), { span: 7, sz: 16, t: '1.監造報告表原則應包含上述欄位；惟若上述欄位之內容業詳載於廠商填報之施工日誌，並按時陳報監造單位核備者，則監造報表之該等欄位可載明參詳施工日誌。\n2.本表原則應按日填寫，機關另有規定者，從其規定；若屬委外監造之工程，則一律按日填寫。\n3.契約工期如有修正，應填修正後之契約工期，含展延工期及不計工期天數；如有依契約變更設計，預定進度及實際進度應填變更設計後計算之進度。' }],
+    ]));
+  }
+
+  global.FORMS = { addInspection, addNCR, addNCRSummary, addDaily, roc, weekday };
+})(window);
+</script>
+<script>/* 監造表單系統 – 第一階段雛形（單機、離線、資料存在本機瀏覽器 IndexedDB） */
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const h = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const pad = (n, l = 2) => String(n).padStart(l, '0');
+  const isoDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const todayISO = () => isoDate(new Date());
+  const addDays = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); return isoDate(new Date(y, m - 1, d + n)); };
+  const { roc } = window.FORMS;
+  const RES = ['○', '╳', '／'];
+
+  // ---------- 範本 ----------
+  const T = window.TEMPLATES;
+  T.general = [{ id: 'general', name: '施工品質抽查紀錄表（未訂表單項目）', no: '表6.43', items: [] }];
+  const KIND_LABEL = { quality: '品質抽查', safety: '安全衛生抽查', general: '其他施工品質抽查' };
+  const allTpl = () => [...T.quality.map(t => ({ ...t, kind: 'quality' })), ...T.safety.map(t => ({ ...t, kind: 'safety' })), ...T.general.map(t => ({ ...t, kind: 'general' }))];
+
+  // ---------- IndexedDB ----------
+  let db;
+  function dbOpen() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('supervision-forms', 1);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        d.createObjectStore('kv');
+        d.createObjectStore('insp', { keyPath: 'id' });
+        d.createObjectStore('ncr', { keyPath: 'id' });
+        d.createObjectStore('photo', { keyPath: 'id' });
+      };
+      r.onsuccess = () => { db = r.result; res(); };
+      r.onerror = () => rej(r.error);
+    });
+  }
+  function tx(store, mode, fn) {
+    return new Promise((res, rej) => {
+      const t = db.transaction(store, mode); const req = fn(t.objectStore(store));
+      t.oncomplete = () => res(req ? req.result : undefined); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+    });
+  }
+  const DB = {
+    get: (s, k) => tx(s, 'readonly', o => o.get(k)),
+    all: s => tx(s, 'readonly', o => o.getAll()),
+    put: (s, v, k) => tx(s, 'readwrite', o => k === undefined ? o.put(v) : o.put(v, k)),
+    del: (s, k) => tx(s, 'readwrite', o => o.delete(k)),
+    clear: s => tx(s, 'readwrite', o => o.clear()),
+    keys: s => tx(s, 'readonly', o => o.getAllKeys()),
+  };
+
+  // ---------- 狀態 ----------
+  const DEFAULT_PROJECT = {
+    name: '六塊寮排水1K+155~2K+320、3K+370~3K+505治理工程(1工區)',
+    owner: '臺南市政府水利局', supervisor: '佳綸工程科技有限公司', contractor: '大灣營造股份有限公司',
+    startDate: '112.03.24', plannedEnd: '', actualEnd: '', contractDays: '', changeCount: '', extendDays: '', amountOrig: '', amountNow: '',
+    inspector: '', inspPrefix: '抽', ncrPrefix: 'NCR', ncrDays: 7, stamp: true, seq: { insp: 0, ncr: 0 },
+  };
+  const S = { project: null, insps: [], ncrs: [], view: 'home', id: null, filter: { q: '', kind: '', month: '' }, ncrFilter: 'open', dailyDate: todayISO() };
+  const inspById = id => S.insps.find(x => x.id === id);
+  const ncrById = id => S.ncrs.find(x => x.id === id);
+  const isOverdue = n => n && n.result !== '改善完成' && n.deadline && n.deadline < todayISO();
+  const ncrClosed = n => n.result === '改善完成';
+
+  async function saveProject() { await DB.put('kv', S.project, 'project'); }
+  function nextNo(kind) {
+    S.project.seq[kind] = (S.project.seq[kind] || 0) + 1; saveProject();
+    const y = new Date().getFullYear() - 1911;
+    return `${kind === 'ncr' ? S.project.ncrPrefix : S.project.inspPrefix}-${y}-${pad(S.project.seq[kind], 3)}`;
+  }
+
+  // 延遲儲存（打字中不每個字都寫入）
+  const pending = new Map(); let saveTimer;
+  function markDirty(store, rec) {
+    rec.updatedAt = new Date().toISOString(); pending.set(rec.id, [store, rec]);
+    const st = $('#saveState'); if (st) st.textContent = '編輯中…';
+    clearTimeout(saveTimer); saveTimer = setTimeout(flush, 500);
+  }
+  async function flush() {
+    const items = [...pending.values()]; pending.clear();
+    for (const [s, r] of items) await DB.put(s, r);
+    const st = $('#saveState'); if (st) st.textContent = '已自動儲存';
+  }
+  window.addEventListener('beforeunload', () => { if (pending.size) flush(); });
+
+  // ---------- 照片 ----------
+  const urlCache = new Map();
+  async function photoURL(id) {
+    if (urlCache.has(id)) return urlCache.get(id);
+    const p = await DB.get('photo', id); if (!p) return '';
+    const u = URL.createObjectURL(p.blob); urlCache.set(id, u); return u;
+  }
+  async function hydrate() {
+    for (const img of document.querySelectorAll('img[data-pid]')) if (!img.src) img.src = await photoURL(img.dataset.pid);
+  }
+  async function processImage(file, stampLines) {
+    const src = URL.createObjectURL(file); const img = new Image(); img.src = src;
+    await img.decode(); URL.revokeObjectURL(src);
+    const s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.round(img.naturalWidth * s), hh = Math.round(img.naturalHeight * s);
+    const c = document.createElement('canvas'); c.width = w; c.height = hh;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0, w, hh);
+    if (stampLines && stampLines.length) {
+      const fs = Math.max(16, Math.round(Math.max(w, hh) * 0.022)); const lh = fs * 1.3; const p = fs * 0.45;
+      g.font = `bold ${fs}px "Microsoft JhengHei","PingFang TC",sans-serif`; g.textBaseline = 'top';
+      const tw = Math.max(...stampLines.map(l => g.measureText(l).width));
+      const bw = tw + p * 2, bh = stampLines.length * lh + p * 2 - (lh - fs);
+      g.fillStyle = 'rgba(255,215,0,.92)'; g.fillRect(w - bw - p, hh - bh - p, bw, bh);
+      g.fillStyle = '#000'; stampLines.forEach((l, i) => g.fillText(l, w - bw, hh - bh - p + p + i * lh));
+    }
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+    return { blob, w, h: hh };
+  }
+  let photoTarget = null;
+  function pickPhotos(target, cam) { photoTarget = target; const el = cam ? $('#pickCam') : $('#pickFile'); el.value = ''; el.click(); }
+  async function onPicked(files) {
+    if (!files || !files.length || !photoTarget) return;
+    const t = photoTarget; toast(`處理 ${files.length} 張照片…`);
+    const ids = [];
+    for (const f of files) {
+      const taken = new Date(f.lastModified || Date.now());
+      const lines = [];
+      if (S.project.stamp) {
+        lines.push(`${taken.getFullYear()}/${pad(taken.getMonth() + 1)}/${pad(taken.getDate())} ${pad(taken.getHours())}:${pad(taken.getMinutes())}`);
+        if (t.location) lines.push(t.location);
+      }
+      const { blob, w, h: hh } = await processImage(f, lines);
+      const id = uid();
+      await DB.put('photo', { id, blob, w, h: hh, takenAt: new Date(taken.getTime() - taken.getTimezoneOffset() * 60000).toISOString(), caption: '' });
+      ids.push(id);
+    }
+    t.add(ids); toast(`已加入 ${ids.length} 張照片`); render();
+  }
+  $('#pickFile').addEventListener('change', e => onPicked(e.target.files));
+  $('#pickCam').addEventListener('change', e => onPicked(e.target.files));
+
+  async function showPhoto(id, onDelete) {
+    const p = await DB.get('photo', id); if (!p) return;
+    modal(`<img class="big" src="${await photoURL(id)}">
+      <label>照片說明（會印在照片表上）<input id="phCap" value="${h(p.caption)}"></label>
+      <p class="muted">拍攝日期：${roc(p.takenAt.slice(0, 10))}　${p.w}×${p.h}</p>
+      <div class="bar"><button class="danger" id="phDel">刪除照片</button><span class="spacer"></span><button class="pri" id="phOk">完成</button></div>`);
+    $('#phOk').onclick = async () => { p.caption = $('#phCap').value; await DB.put('photo', p); closeModal(); };
+    $('#phDel').onclick = async () => { if (!confirm('確定刪除這張照片？')) return; await DB.del('photo', id); onDelete(); closeModal(); render(); };
+  }
+
+  // ---------- UI 共用 ----------
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2200); }
+  function modal(html) { $('#modalBox').innerHTML = html; $('#modal').classList.add('on'); }
+  function closeModal() { $('#modal').classList.remove('on'); }
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+  function download(blob, name) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  const safeName = s => String(s).replace(/[\\/:*?"<>|]/g, '_');
+  function counts(r) { const c = { '○': 0, '╳': 0, '／': 0, '': 0 }; (r.items || []).forEach(i => c[i.result || '']++); return c; }
+  function ncrTag(n) {
+    if (!n) return '';
+    if (ncrClosed(n)) return `<span class="tag ok">${h(n.no)} 已結案</span>`;
+    if (isOverdue(n)) return `<span class="tag ng">${h(n.no)} 逾期</span>`;
+    return `<span class="tag warn">${h(n.no)} 改善中</span>`;
+  }
+  function inspStatus(r) {
+    if (r.kind === 'general') return r.general && r.general.result ? (r.general.result === '符合' ? '<span class="tag ok">符合</span>' : '<span class="tag ng">不符合</span>') : '<span class="tag gray">未判定</span>';
+    const c = counts(r); const total = r.items.length; const done = total - c[''];
+    let s = c['╳'] ? `<span class="tag ng">缺失 ${c['╳']}</span> ` : '';
+    s += done < total ? `<span class="tag gray">${done}/${total}</span>` : (c['╳'] ? '' : '<span class="tag ok">全部合格</span>');
+    return s;
+  }
+  const ctx = () => ({ project: S.project, getPhoto: id => DB.get('photo', id), ncrById, inspById, isOverdue, today: todayISO() });
+
+  // ---------- 畫面 ----------
+  function render() {
+    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view || (S.view === 'inspEdit' && b.dataset.v === 'insp') || (S.view === 'ncrEdit' && b.dataset.v === 'ncr')));
+    const open = S.ncrs.filter(n => !ncrClosed(n)).length;
+    $('#ncrBadge').innerHTML = open ? `<span class="badge">${open}</span>` : '';
+    $('#projName').textContent = S.project.name;
+    const y = window.scrollY;
+    const v = { home: vHome, insp: vInspList, inspEdit: vInspEdit, ncr: vNcrList, ncrEdit: vNcrEdit, daily: vDaily, settings: vSettings }[S.view];
+    $('#app').innerHTML = v();
+    if (S.keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
+    S.keepScroll = false;
+    hydrate();
+    if (S.view === 'daily') loadDaily();
+    if (S.view === 'settings') showQuota();
+  }
+  function go(view, id) { S.view = view; S.id = id || null; render(); }
+
+  // 總覽
+  function vHome() {
+    const t = todayISO(), m = t.slice(0, 7);
+    const monthIns = S.insps.filter(r => (r.date || '').startsWith(m));
+    const open = S.ncrs.filter(n => !ncrClosed(n)); const over = open.filter(isOverdue);
+    const byTpl = {};
+    S.insps.forEach(r => { const k = r.tplId; byTpl[k] = byTpl[k] || { n: 0, ng: 0, last: '' }; byTpl[k].n++; if (r.ncrId) byTpl[k].ng++; if (r.date > byTpl[k].last) byTpl[k].last = r.date; });
+    const recent = [...S.insps].sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt)).slice(0, 8);
+    return `<div class="stats">
+      <div class="stat"><b>${S.insps.filter(r => r.date === t).length}</b><span>今日抽查</span></div>
+      <div class="stat"><b>${monthIns.length}</b><span>本月抽查</span></div>
+      <div class="stat ${open.length ? 'red' : ''}"><b>${open.length}</b><span>未結案缺失</span></div>
+      <div class="stat ${over.length ? 'red' : ''}"><b>${over.length}</b><span>逾期未改善</span></div></div>
+      ${over.length ? `<div class="banner ng">⚠ 有 ${over.length} 件缺失已超過改善期限：${over.map(n => `<a href="#" data-act="openNcr" data-id="${n.id}">${h(n.no)}</a>`).join('、')}</div>` : ''}
+      <div class="card"><div class="bar"><b>最近的抽查</b><span class="spacer"></span><button class="pri" data-act="newInsp">＋ 新增抽查</button></div>
+      ${recent.length ? inspTable(recent) : '<p class="muted">還沒有抽查紀錄。按「新增抽查」，從監造計畫的抽查表挑一張開始。</p>'}</div>
+      <div class="card"><b>各抽查表使用次數</b><p class="muted">對照監造計畫規定的抽查頻率，看哪些工項抽查偏少。</p>
+      <table class="list"><tr><th>表號</th><th>抽查表</th><th>次數</th><th>有缺失</th><th>最近一次</th></tr>
+      ${allTpl().map(tp => { const b = byTpl[tp.id] || { n: 0, ng: 0, last: '' }; return `<tr><td>${h(tp.no)}</td><td>${h(tp.name)}</td><td>${b.n || '<span class="muted">0</span>'}</td><td>${b.ng || ''}</td><td>${b.last ? roc(b.last, '/') : ''}</td></tr>`; }).join('')}
+      </table></div>`;
+  }
+  function inspTable(list) {
+    return `<table class="list"><tr><th>日期</th><th>編號</th><th>抽查表</th><th>位置</th><th>結果</th></tr>
+      ${list.map(r => `<tr class="click" data-act="openInsp" data-id="${r.id}"><td>${roc(r.date, '/')}</td><td>${h(r.no)}</td><td>${h(r.tplName)}<div class="muted">${h(r.sub)}</div></td><td>${h(r.location)}</td><td>${inspStatus(r)} ${ncrTag(r.ncrId && ncrById(r.ncrId))}</td></tr>`).join('')}</table>`;
+  }
+
+  // 抽查紀錄列表
+  function filteredInsps() {
+    const f = S.filter;
+    return [...S.insps].filter(r => (!f.kind || r.kind === f.kind) && (!f.month || (r.date || '').startsWith(f.month)) &&
+      (!f.q || [r.no, r.tplName, r.sub, r.location].join(' ').includes(f.q)))
+      .sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
+  }
+  function vInspList() {
+    const list = filteredInsps();
+    return `<div class="bar"><h2 style="margin:0">抽查紀錄</h2><span class="spacer"></span><button data-act="exportList">匯出這些紀錄（Word）</button><button class="pri" data-act="newInsp">＋ 新增抽查</button></div>
+      <div class="card grid3">
+        <label>搜尋<input data-ff="q" value="${h(S.filter.q)}" placeholder="編號、表名、位置"></label>
+        <label>類別<select data-ff="kind"><option value="">全部</option>${Object.entries(KIND_LABEL).map(([k, v]) => `<option value="${k}" ${S.filter.kind === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+        <label>月份<input type="month" data-ff="month" value="${h(S.filter.month)}"></label></div>
+      ${list.length ? inspTable(list) : '<p class="muted">沒有符合條件的紀錄。</p>'}`;
+  }
+
+  function newInspDialog() {
+    let kind = 'quality';
+    const draw = q => {
+      const list = (T[kind] || []).filter(t => !q || t.name.includes(q));
+      $('#tplList').innerHTML = list.map(t => `<div data-tpl="${t.id}"><b>${h(t.name)}</b><small>${h(t.no)}・${t.items.length || '自由填寫'}${t.items.length ? ' 項' : ''}</small></div>`).join('') || '<div class="muted">沒有符合的表</div>';
+    };
+    modal(`<h3 style="margin-top:0">新增抽查：選擇抽查表</h3>
+      <div class="chips" id="kindChips">${Object.entries(KIND_LABEL).map(([k, v]) => `<span class="chip ${k === kind ? 'on' : ''}" data-k="${k}">${v}</span>`).join('')}</div>
+      <input id="tplQ" placeholder="搜尋，例如：鋼筋" style="margin:10px 0">
+      <div class="tpl-list" id="tplList"></div>
+      <p class="muted">抽查項目與標準取自監造計畫（V9 修正三版）第陸章的抽查紀錄表。</p>
+      <div class="bar"><span class="spacer"></span><button data-close>取消</button></div>`);
+    draw('');
+    $('#kindChips').onclick = e => { const k = e.target.dataset.k; if (!k) return; kind = k; document.querySelectorAll('#kindChips .chip').forEach(c => c.classList.toggle('on', c.dataset.k === k)); draw($('#tplQ').value); };
+    $('#tplQ').oninput = e => draw(e.target.value);
+    $('#tplList').onclick = async e => {
+      const el = e.target.closest('[data-tpl]'); if (!el) return;
+      const tp = T[kind].find(t => t.id === el.dataset.tpl);
+      const last = [...S.insps].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+      const r = {
+        id: uid(), no: nextNo('insp'), kind, tplId: tp.id, tplName: tp.name, tplNo: tp.no, date: todayISO(),
+        sub: '', location: last ? last.location : '', stages: [], inspector: S.project.inspector,
+        items: tp.items.map(i => ({ group: i.group, item: i.item, std: i.std, actual: '', hint: i.hint || '', result: '', photos: [], note: '' })),
+        photos: [], general: kind === 'general' ? { item: '', basis: '', situation: '', result: '' } : null,
+        ncrId: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+      };
+      S.insps.push(r); await DB.put('insp', r); closeModal(); go('inspEdit', r.id);
+    };
+  }
+
+  // 抽查編輯
+  function vInspEdit() {
+    const r = inspById(S.id); if (!r) return '<p>找不到這筆紀錄。</p>';
+    const ncr = r.ncrId && ncrById(r.ncrId);
+    const c = counts(r); const safety = r.kind === 'safety';
+    const ngCount = r.kind === 'general' ? (r.general.result === '不符合' ? 1 : 0) : c['╳'];
+    let html = `<div class="bar"><button data-act="go" data-v="insp">← 抽查紀錄</button><span class="save-state" id="saveState"></span><span class="spacer"></span>
+      <button data-act="exportInsp">匯出 Word</button><button class="danger" data-act="delInsp">刪除</button></div>
+      <h2>${h(r.tplName)}<small>${h(r.tplNo)}｜${h(r.no)}</small></h2>
+      <div class="card"><div class="grid2">
+        <label>分項工程名稱<input data-f="sub" value="${h(r.sub)}" placeholder="例：1K+155~1K+300 護岸"></label>
+        <label>${safety ? '抽查' : '檢查'}位置（樁號）<input data-f="location" value="${h(r.location)}" placeholder="例：1K+200 左岸"></label>
+        <label>${safety ? '抽查' : '檢查'}日期<input type="date" data-f="date" value="${h(r.date)}"></label>
+        <label>監造現場人員<input data-f="inspector" value="${h(r.inspector)}"></label></div>
+        ${r.kind === 'quality' ? `<label style="margin-top:8px">施工流程</label><div class="chips">${['施工前', '施工中', '施工後', '隨機抽查'].map(s => `<span class="chip ${r.stages.includes(s) ? 'on' : ''}" data-act="stage" data-v="${s}">${s}</span>`).join('')}</div>` : ''}
+      </div>`;
+    if (r.kind === 'general') {
+      const g = r.general;
+      html += `<div class="card"><label>查證項目<input data-f="general.item" value="${h(g.item)}"></label>
+        <label>依據規定<input data-f="general.basis" value="${h(g.basis)}" placeholder="例：施工規範第03310章"></label>
+        <label>查證情形（紀錄檢驗數據及契約規定）<textarea data-f="general.situation" rows="4">${h(g.situation)}</textarea></label>
+        <label>查證結果</label><div class="chips">${['符合', '不符合'].map(v => `<span class="chip ${g.result === v ? 'on' : ''}" data-act="genRes" data-v="${v}">${v}</span>`).join('')}</div></div>`;
+    } else {
+      html += `<div class="summary"><span>已判定 <b>${r.items.length - c['']}</b>/${r.items.length}</span><span class="tag ok">○ ${c['○']}</span><span class="tag ng">╳ ${c['╳']}</span><span class="tag gray">／ ${c['／']}</span><span class="spacer"></span><button class="sm" data-act="fillOk">未判定的全部設為 ○</button></div>`;
+      let g = null;
+      r.items.forEach((it, i) => {
+        if (it.group !== g) { g = it.group; if (g) html += `<div class="group-h">${h(g)}</div>`; }
+        const cls = it.result === '○' ? 'r-ok' : it.result === '╳' ? 'r-ng' : it.result === '／' ? 'r-na' : '';
+        html += `<div class="item ${cls}"><div class="it-head"><div class="txt"><div class="it-name">${h(it.item)}</div><div class="it-std">標準：${h(it.std)}</div></div>
+          <div class="res">${RES.map((v, k) => `<button class="v${k} ${it.result === v ? 'on' : ''}" data-act="res" data-i="${i}" data-v="${v}" title="${['合格', '有缺失需改正', '無此檢查項目'][k]}">${v}</button>`).join('')}</div></div>
+          <textarea rows="1" data-f="items.${i}.actual" placeholder="${h(it.hint || (safety ? '改善處理情形' : '實際抽查情形（敘述抽查值）'))}">${h(it.actual)}</textarea>
+          <div class="thumbs">${(it.photos || []).map(p => `<img data-pid="${p}" data-act="photo" data-i="${i}" data-id="${p}">`).join('')}
+          <button class="sm" data-act="addPhoto" data-i="${i}" data-cam="1">📷 拍照</button><button class="sm" data-act="addPhoto" data-i="${i}">🖼 選照片</button></div></div>`;
+      });
+    }
+    html += `<h3>整體照片</h3><div class="card"><div class="thumbs">${(r.photos || []).map(p => `<img data-pid="${p}" data-act="photo" data-i="-1" data-id="${p}">`).join('')}
+      <button class="sm" data-act="addPhoto" data-i="-1" data-cam="1">📷 拍照</button><button class="sm" data-act="addPhoto" data-i="-1">🖼 選照片</button></div>
+      <p class="muted">照片會依「設定」自動壓縮，並在右下角貼上拍攝時間與位置。匯出 Word 時接在抽查表後面。</p></div>`;
+    if (ncr) html += `<div class="banner ${ncrClosed(ncr) ? 'ok' : 'ng'}">已開立不符合事項追蹤改善表 ${ncrTag(ncr)}，限期 ${roc(ncr.deadline, '/')} 改善<span class="spacer"></span><button data-act="openNcr" data-id="${ncr.id}">開啟追蹤表</button></div>`;
+    else if (ngCount) html += `<div class="banner ng">有 ${ngCount} 項缺失，請開立「不符合事項追蹤改善表」<span class="spacer"></span><button class="pri" data-act="mkNcr">開立追蹤改善表</button></div>`;
+    return html;
+  }
+  function defectsText(r) {
+    if (r.kind === 'general') return `${r.general.item}：${r.general.situation}`;
+    return r.items.filter(i => i.result === '╳').map((i, k) => `${k + 1}. ${i.group ? i.group + '－' : ''}${i.item}：標準「${i.std}」${i.actual ? '，實際「' + i.actual + '」' : ''}`).join('\n');
+  }
+  async function makeNcr(r) {
+    const n = {
+      id: uid(), no: nextNo('ncr'), inspId: r.id, date: r.date, unit: S.project.contractor,
+      deadline: addDays(r.date, Number(S.project.ncrDays) || 7), defects: (r.location ? `位置：${r.location}\n` : '') + defectsText(r),
+      cause: '', measures: '', doneDate: '', recheckDate: '', result: '', resultNote: '', closedDate: '',
+      photos: { before: r.kind === 'general' ? [...r.photos] : r.items.filter(i => i.result === '╳').flatMap(i => i.photos || []), during: [], after: [] },
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+    };
+    S.ncrs.push(n); r.ncrId = n.id; await DB.put('ncr', n); await DB.put('insp', r);
+    toast(`已開立 ${n.no}`); go('ncrEdit', n.id);
+  }
+
+  // 缺失追蹤
+  function vNcrList() {
+    const f = S.ncrFilter;
+    const list = [...S.ncrs].filter(n => f === 'all' || (f === 'open' && !ncrClosed(n)) || (f === 'over' && isOverdue(n)) || (f === 'closed' && ncrClosed(n)))
+      .sort((a, b) => b.no.localeCompare(a.no));
+    return `<div class="bar"><h2 style="margin:0">不符合事項追蹤</h2><span class="spacer"></span><button data-act="exportNcrSum">匯出追蹤管制總表（表6.42）</button></div>
+      <div class="chips" style="margin-bottom:10px">${[['open', '改善中'], ['over', '逾期'], ['closed', '已結案'], ['all', '全部']].map(([k, v]) => `<span class="chip ${f === k ? 'on' : ''}" data-act="ncrF" data-v="${k}">${v}</span>`).join('')}</div>
+      ${list.length ? `<table class="list"><tr><th>編號</th><th>抽查日期</th><th>缺失</th><th>限期</th><th>狀態</th></tr>
+      ${list.map(n => { const r = inspById(n.inspId); return `<tr class="click" data-act="openNcr" data-id="${n.id}"><td>${h(n.no)}</td><td>${roc(n.date, '/')}</td><td>${h(r ? r.tplName : '')}<div class="muted">${h(String(n.defects).split('\n').slice(0, 2).join(' '))}</div></td><td>${roc(n.deadline, '/')}</td><td>${ncrTag(n)}</td></tr>`; }).join('')}</table>` : '<p class="muted">沒有資料。抽查時判定為「╳」的項目，可以一鍵開立追蹤改善表。</p>'}`;
+  }
+  function vNcrEdit() {
+    const n = ncrById(S.id); if (!n) return '<p>找不到這筆紀錄。</p>';
+    const r = inspById(n.inspId);
+    const ph = (k, label) => `<div style="margin-bottom:10px"><b>${label}</b><div class="thumbs">${(n.photos[k] || []).map(p => `<img data-pid="${p}" data-act="nphoto" data-k="${k}" data-id="${p}">`).join('')}
+      <button class="sm" data-act="addNPhoto" data-k="${k}" data-cam="1">📷 拍照</button><button class="sm" data-act="addNPhoto" data-k="${k}">🖼 選照片</button></div></div>`;
+    return `<div class="bar"><button data-act="go" data-v="ncr">← 缺失追蹤</button><span class="save-state" id="saveState"></span><span class="spacer"></span>
+      <button data-act="exportNcr">匯出 Word（表6.40＋6.41）</button><button class="danger" data-act="delNcr">刪除</button></div>
+      <h2>不符合事項追蹤改善表<small>${h(n.no)}</small> ${ncrTag(n)}</h2>
+      ${r ? `<p class="muted">來源抽查：<a href="#" data-act="openInsp" data-id="${r.id}">${h(r.no)} ${h(r.tplName)}</a>　${h(r.location)}</p>` : ''}
+      <div class="card"><div class="grid3">
+        <label>抽查日期<input type="date" data-nf="date" value="${h(n.date)}"></label>
+        <label>限定完成改善日期<input type="date" data-nf="deadline" value="${h(n.deadline)}"></label>
+        <label>執行改善單位<input data-nf="unit" value="${h(n.unit)}"></label></div>
+        <label>缺失具體情形（監造單位填寫）<textarea data-nf="defects" rows="4">${h(n.defects)}</textarea></label></div>
+      <div class="card"><b>承攬廠商填寫</b>
+        <label>缺失發生原因及採取預防措施<textarea data-nf="cause" rows="2">${h(n.cause)}</textarea></label>
+        <label>採取改善措施<textarea data-nf="measures" rows="2">${h(n.measures)}</textarea></label>
+        <label style="max-width:240px">改善完成日期<input type="date" data-nf="doneDate" value="${h(n.doneDate)}"></label></div>
+      <div class="card"><b>改善照片（改善前、後請同一角度拍攝）</b>${ph('before', '改善前')}${ph('during', '改善中')}${ph('after', '改善後')}</div>
+      <div class="card"><b>缺失改善成果確認（監造單位填寫）</b>
+        <div class="grid2"><label>改善複檢日期<input type="date" data-nf="recheckDate" value="${h(n.recheckDate)}"></label>
+        <label>其他說明<input data-nf="resultNote" value="${h(n.resultNote)}"></label></div>
+        <label style="margin-top:8px">改善結果確認</label><div class="chips">${['改善完成', '未完成改善', '其他'].map(v => `<span class="chip ${n.result === v ? 'on' : ''}" data-act="ncrRes" data-v="${v}">${v}</span>`).join('')}</div>
+        ${n.closedDate ? `<p class="muted">結案日期：${roc(n.closedDate)}</p>` : ''}</div>`;
+  }
+
+  // 監造報表
+  let daily = null;
+  function vDaily() {
+    return `<div class="bar"><h2 style="margin:0">公共工程監造報表</h2><span class="save-state" id="saveState"></span><span class="spacer"></span>
+      <input type="date" id="dailyDate" value="${S.dailyDate}" style="width:auto;margin:0"></div>
+      <div id="dailyBody"><p class="muted">載入中…</p></div>`;
+  }
+  function autoDaily(date) {
+    const day = S.insps.filter(r => r.date === date).sort((a, b) => a.no.localeCompare(b.no));
+    const line = (r, k) => {
+      const n = r.ncrId && ncrById(r.ncrId);
+      if (r.kind === 'general') return `${k}. ${r.location ? r.location + ' ' : ''}${r.general.item || r.sub}：查證結果${r.general.result || '（未判定）'}${n ? `，已開立${n.no}限期${roc(n.deadline, '/')}改善` : ''}。（${r.no}）`;
+      const c = counts(r);
+      return `${k}. ${[r.sub, r.location].filter(Boolean).join(' ')}${r.sub || r.location ? '：' : ''}${r.tplName.replace(/施工抽查紀錄表|抽查紀錄表|抽查表/, '')}${r.stages && r.stages.length ? '（' + r.stages.join('、') + '）' : ''}抽查 ${r.items.length - c['／']} 項，合格 ${c['○']} 項${c['╳'] ? `、缺失 ${c['╳']} 項${n ? `，已開立${n.no}限期${roc(n.deadline, '/')}改善` : ''}` : ''}。（${r.no}）`;
+    };
+    const q = day.filter(r => r.kind !== 'safety'), s = day.filter(r => r.kind === 'safety');
+    const closed = S.ncrs.filter(n => n.closedDate === date);
+    const over = S.ncrs.filter(isOverdue);
+    let s2 = q.length ? q.map((r, i) => line(r, i + 1)).join('\n') : '本日無施工抽查。';
+    const qClosed = closed.filter(n => { const r = inspById(n.inspId); return !r || r.kind !== 'safety'; });
+    if (qClosed.length) s2 += '\n' + qClosed.map(n => `${n.no} 經複查已改善完成，結案。`).join('\n');
+    let s4 = s.length ? s.map((r, i) => line(r, i + 1)).join('\n') : '本日現場巡查，未發現重大職安衛缺失。';
+    const sClosed = closed.filter(n => { const r = inspById(n.inspId); return r && r.kind === 'safety'; });
+    if (sClosed.length) s4 += '\n' + sClosed.map(n => `${n.no} 經複查已改善完成，結案。`).join('\n');
+    const s5 = over.length ? over.map(n => `${n.no} 已逾改善期限（${roc(n.deadline, '/')}），通知廠商儘速改善。`).join('\n') : '';
+    return { s2, s4, s5 };
+  }
+  function reportNoFor(date) {
+    const m = /^(\d{2,3})\.(\d{1,2})\.(\d{1,2})$/.exec(S.project.startDate || '');
+    if (!m) return '';
+    const st = new Date(Number(m[1]) + 1911, Number(m[2]) - 1, Number(m[3]));
+    const [y, mo, d] = date.split('-').map(Number);
+    return String(Math.round((new Date(y, mo - 1, d) - st) / 86400000) + 1);
+  }
+  async function loadDaily() {
+    const date = S.dailyDate;
+    daily = await DB.get('kv', 'daily:' + date);
+    if (!daily) {
+      const prev = (await DB.keys('kv')).filter(k => String(k).startsWith('daily:') && k < 'daily:' + date).sort().pop();
+      const p = prev ? await DB.get('kv', prev) : null;
+      daily = { id: 'daily:' + date, date, reportNo: reportNoFor(date), weatherAM: '晴', weatherPM: '晴', plannedPct: p ? p.plannedPct : '', actualPct: p ? p.actualPct : '', s1: '', s3: '', preCheck: '完成', ...autoDaily(date), isNew: true };
+    }
+    const d = daily; const n = S.insps.filter(r => r.date === date).length;
+    $('#dailyBody').innerHTML = `${d.isNew ? '<div class="banner ok">這天還沒有報表，已依當天抽查紀錄自動帶入二、四、五項，修改後自動儲存。</div>' : ''}
+      <div class="card"><div class="grid3">
+        <label>表報編號<input data-df="reportNo" value="${h(d.reportNo)}"></label>
+        <label>上午天氣<input data-df="weatherAM" value="${h(d.weatherAM)}"></label>
+        <label>下午天氣<input data-df="weatherPM" value="${h(d.weatherPM)}"></label>
+        <label>預定進度(%)<input data-df="plannedPct" value="${h(d.plannedPct)}"></label>
+        <label>實際進度(%)<input data-df="actualPct" value="${h(d.actualPct)}"></label>
+        <label>施工前檢查事項<select data-df="preCheck"><option ${d.preCheck !== '未完成' ? 'selected' : ''}>完成</option><option ${d.preCheck === '未完成' ? 'selected' : ''}>未完成</option></select></label></div></div>
+      <div class="card">
+        <label>一、工程進行情況（含約定之重要施工項目及數量）<textarea data-df="s1" rows="3">${h(d.s1)}</textarea></label>
+        <label>二、監督依照設計圖說及核定施工圖說施工（含檢驗停留點及施工抽查）<textarea data-df="s2" rows="4">${h(d.s2)}</textarea></label>
+        <label>三、查核材料規格及品質（含材料設備管制及檢（試）驗）<textarea data-df="s3" rows="3">${h(d.s3)}</textarea></label>
+        <label>四、（二）其他工地安全衛生督導事項<textarea data-df="s4" rows="3">${h(d.s4)}</textarea></label>
+        <label>五、其他約定監造事項<textarea data-df="s5" rows="3">${h(d.s5)}</textarea></label></div>
+      <div class="bar"><button data-act="regenDaily">依當日紀錄重新帶入二、四、五</button><span class="spacer"></span>
+        <button data-act="exportDaily" data-all="0">匯出監造報表</button><button class="pri" data-act="exportDaily" data-all="1">匯出報表＋當日 ${n} 份抽查表</button></div>`;
+  }
+
+  // 設定
+  function vSettings() {
+    const p = S.project;
+    const f = (k, label, ph) => `<label>${label}<input data-pf="${k}" value="${h(p[k])}" placeholder="${h(ph || '')}"></label>`;
+    return `<h2>設定</h2>
+      <div class="card"><b>工程基本資料</b>（會印在每張表上）
+        ${f('name', '工程名稱')}
+        <div class="grid3">${f('owner', '主辦機關')}${f('supervisor', '監造單位')}${f('contractor', '承攬廠商')}
+        ${f('startDate', '開工日期（民國，如 112.03.24）')}${f('plannedEnd', '預定完工日期')}${f('actualEnd', '實際完工日期')}
+        ${f('contractDays', '契約工期（天）')}${f('changeCount', '契約變更次數')}${f('extendDays', '工期展延天數')}
+        ${f('amountOrig', '原契約金額')}${f('amountNow', '變更後契約金額')}${f('inspector', '預設監造現場人員')}</div></div>
+      <div class="card"><b>編號與照片</b><div class="grid3">
+        ${f('inspPrefix', '抽查表編號字首')}${f('ncrPrefix', '追蹤改善表編號字首')}${f('ncrDays', '預設改善期限（天）')}</div>
+        <label style="margin-top:8px"><input type="checkbox" data-pc="stamp" ${p.stamp ? 'checked' : ''} style="width:auto"> 照片右下角貼上拍攝時間與位置</label>
+        <p class="muted">編號格式：字首-民國年-流水號，例如 ${h(p.inspPrefix)}-${new Date().getFullYear() - 1911}-001。</p></div>
+      <div class="card"><b>資料備份</b>
+        <p class="muted">資料只存在這台裝置的瀏覽器裡，清除瀏覽器資料或換裝置就會不見。請定期匯出備份檔；備份檔也可以拿到別台裝置匯入。<br><span id="quota"></span></p>
+        <div class="bar"><button class="pri" data-act="backup">匯出備份檔</button><button data-act="restore">匯入備份檔</button><span class="spacer"></span><button class="danger" data-act="wipe">清空全部資料</button></div></div>
+      <div class="card muted">範本來源：六塊寮排水 監造計畫（V9 版）修正三版，品質抽查紀錄表 ${T.quality.length} 種、安全衛生抽查表 ${T.safety.length} 種，另加表6.43「施工品質抽查紀錄表」供未訂表單的項目使用。</div>`;
+  }
+  async function showQuota() {
+    if (!navigator.storage || !navigator.storage.estimate) return;
+    const e = await navigator.storage.estimate(); const el = $('#quota');
+    if (el) el.textContent = `瀏覽器儲存空間：已用約 ${(e.usage / 1048576).toFixed(1)} MB／可用約 ${(e.quota / 1048576).toFixed(0)} MB`;
+  }
+
+  // ---------- 匯出 ----------
+  async function exportDocs(name, builder) {
+    toast('產生 Word 中…');
+    try { const doc = new DOCX.Doc(); await builder(doc); download(doc.blob(), safeName(name) + '.docx'); toast('已下載 ' + name + '.docx'); }
+    catch (e) { console.error(e); alert('匯出失敗：' + e.message); }
+  }
+  async function exportInspections(list, name) {
+    await exportDocs(name, async doc => {
+      for (let i = 0; i < list.length; i++) { if (i) doc.pageBreak(); await FORMS.addInspection(doc, list[i], ctx()); }
+    });
+  }
+
+  async function backup() {
+    toast('準備備份檔…');
+    const photos = await DB.all('photo');
+    const toB64 = b => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(b); });
+    const dailies = [];
+    for (const k of await DB.keys('kv')) if (String(k).startsWith('daily:')) dailies.push(await DB.get('kv', k));
+    const data = { app: 'supervision-forms', version: 1, exportedAt: new Date().toISOString(), project: S.project, insps: S.insps, ncrs: S.ncrs, dailies, photos: [] };
+    for (const p of photos) data.photos.push({ ...p, blob: undefined, data: await toB64(p.blob) });
+    download(new Blob([JSON.stringify(data)], { type: 'application/json' }), `監造表單備份_${roc(todayISO(), '')}.json`);
+  }
+  async function restore(file) {
+    let data; try { data = JSON.parse(await file.text()); } catch (e) { alert('不是有效的備份檔'); return; }
+    if (data.app !== 'supervision-forms') { alert('不是本系統的備份檔'); return; }
+    if (!confirm(`備份檔有 ${data.insps.length} 筆抽查、${data.ncrs.length} 筆追蹤、${data.photos.length} 張照片。\n匯入會取代這台裝置上現有的全部資料，確定嗎？`)) return;
+    for (const s of ['kv', 'insp', 'ncr', 'photo']) await DB.clear(s);
+    await DB.put('kv', data.project, 'project');
+    for (const d of data.dailies || []) await DB.put('kv', d, d.id);
+    for (const r of data.insps) await DB.put('insp', r);
+    for (const n of data.ncrs) await DB.put('ncr', n);
+    for (const p of data.photos) {
+      const bin = atob(p.data); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      await DB.put('photo', { id: p.id, w: p.w, h: p.h, takenAt: p.takenAt, caption: p.caption, blob: new Blob([u8], { type: 'image/jpeg' }) });
+    }
+    await load(); toast('已匯入備份'); go('home');
+  }
+  $('#pickBackup').addEventListener('change', e => e.target.files[0] && restore(e.target.files[0]));
+
+  // ---------- 事件 ----------
+  function setPath(o, path, v) { const k = path.split('.'); let x = o; for (let i = 0; i < k.length - 1; i++) x = x[k[i]]; x[k[k.length - 1]] = v; }
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (t.dataset.f) { const r = inspById(S.id); setPath(r, t.dataset.f, t.value); markDirty('insp', r); }
+    else if (t.dataset.nf) { const n = ncrById(S.id); n[t.dataset.nf] = t.value; markDirty('ncr', n); }
+    else if (t.dataset.df) { daily[t.dataset.df] = t.value; delete daily.isNew; clearTimeout(t._t); t._t = setTimeout(() => DB.put('kv', daily, daily.id).then(() => { const st = $('#saveState'); if (st) st.textContent = '已自動儲存'; }), 500); }
+    else if (t.dataset.pf) { S.project[t.dataset.pf] = t.value; clearTimeout(t._t); t._t = setTimeout(saveProject, 500); if (t.dataset.pf === 'name') $('#projName').textContent = t.value; }
+    else if (t.dataset.ff !== undefined && t.dataset.ff) { S.filter[t.dataset.ff] = t.value; if (t.tagName !== 'INPUT' || t.type === 'month') { S.keepScroll = true; render(); } else { clearTimeout(t._t); t._t = setTimeout(() => { S.keepScroll = true; render(); const el = document.querySelector('[data-ff=q]'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }, 300); } }
+    if (t.tagName === 'TEXTAREA') { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }
+  });
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.pc) { S.project[t.dataset.pc] = t.checked; saveProject(); }
+    if (t.id === 'dailyDate') { S.dailyDate = t.value || todayISO(); render(); }
+    if (t.dataset.nf === 'date' || t.dataset.nf === 'deadline' || t.dataset.f === 'date') { S.keepScroll = true; flush().then(render); }
+  });
+  document.addEventListener('click', async e => {
+    if (e.target.closest('[data-close]')) { closeModal(); return; }
+    const el = e.target.closest('[data-act]'); if (!el) return;
+    const a = el.dataset.act; const r = S.view === 'inspEdit' ? inspById(S.id) : null; const n = S.view === 'ncrEdit' ? ncrById(S.id) : null;
+    if (el.tagName === 'A') e.preventDefault();
+    await flush();
+    switch (a) {
+      case 'go': go(el.dataset.v); break;
+      case 'newInsp': newInspDialog(); break;
+      case 'openInsp': go('inspEdit', el.dataset.id); break;
+      case 'openNcr': go('ncrEdit', el.dataset.id); break;
+      case 'stage': { const v = el.dataset.v; r.stages = r.stages.includes(v) ? r.stages.filter(x => x !== v) : [...r.stages, v]; await DB.put('insp', r); S.keepScroll = true; render(); break; }
+      case 'res': { const it = r.items[+el.dataset.i]; it.result = it.result === el.dataset.v ? '' : el.dataset.v; await DB.put('insp', r); S.keepScroll = true; render(); break; }
+      case 'genRes': r.general.result = r.general.result === el.dataset.v ? '' : el.dataset.v; await DB.put('insp', r); S.keepScroll = true; render(); break;
+      case 'fillOk': r.items.forEach(it => { if (!it.result) it.result = '○'; }); await DB.put('insp', r); S.keepScroll = true; render(); break;
+      case 'addPhoto': { const i = +el.dataset.i; pickPhotos({ location: r.location, add: async ids => { (i < 0 ? r.photos : r.items[i].photos).push(...ids); await DB.put('insp', r); S.keepScroll = true; } }, !!el.dataset.cam); break; }
+      case 'photo': { const i = +el.dataset.i, id = el.dataset.id; showPhoto(id, async () => { const arr = i < 0 ? r.photos : r.items[i].photos; arr.splice(arr.indexOf(id), 1); await DB.put('insp', r); S.keepScroll = true; }); break; }
+      case 'addNPhoto': { const k = el.dataset.k; const src = inspById(n.inspId); pickPhotos({ location: src ? src.location : '', add: async ids => { n.photos[k].push(...ids); if (k === 'after' && !n.doneDate) n.doneDate = todayISO(); await DB.put('ncr', n); S.keepScroll = true; } }, !!el.dataset.cam); break; }
+      case 'nphoto': { const k = el.dataset.k, id = el.dataset.id; showPhoto(id, async () => { n.photos[k].splice(n.photos[k].indexOf(id), 1); await DB.put('ncr', n); S.keepScroll = true; }); break; }
+      case 'mkNcr': await makeNcr(r); break;
+      case 'ncrF': S.ncrFilter = el.dataset.v; render(); break;
+      case 'ncrRes': {
+        n.result = n.result === el.dataset.v ? '' : el.dataset.v;
+        if (n.result === '改善完成') { if (!n.recheckDate) n.recheckDate = todayISO(); n.closedDate = n.recheckDate; } else n.closedDate = '';
+        await DB.put('ncr', n); S.keepScroll = true; render(); if (n.result === '改善完成') toast(`${n.no} 已結案`); break;
+      }
+      case 'delInsp': {
+        if (!confirm(`刪除 ${r.no}？照片也會一起刪除。`)) break;
+        for (const id of [...r.photos, ...r.items.flatMap(i => i.photos)]) await DB.del('photo', id);
+        if (r.ncrId) { const x = ncrById(r.ncrId); if (x) x.inspId = null, await DB.put('ncr', x); }
+        await DB.del('insp', r.id); S.insps = S.insps.filter(x => x !== r); go('insp'); break;
+      }
+      case 'delNcr': {
+        if (!confirm(`刪除 ${n.no}？`)) break;
+        const src = inspById(n.inspId); if (src) { src.ncrId = null; await DB.put('insp', src); }
+        await DB.del('ncr', n.id); S.ncrs = S.ncrs.filter(x => x !== n); go('ncr'); break;
+      }
+      case 'exportInsp': await exportInspections([r], `${r.no}_${r.tplName}_${roc(r.date, '')}`); break;
+      case 'exportList': { const list = filteredInsps().reverse(); if (!list.length) { toast('沒有紀錄可匯出'); break; } await exportInspections(list, `抽查紀錄_${list.length}份_${roc(todayISO(), '')}`); break; }
+      case 'exportNcr': await exportDocs(`${n.no}_不符合事項追蹤改善表`, doc => FORMS.addNCR(doc, n, ctx())); break;
+      case 'exportNcrSum': await exportDocs(`不符合事項追蹤管制總表_${roc(todayISO(), '')}`, doc => FORMS.addNCRSummary(doc, [...S.ncrs].sort((a, b) => a.no.localeCompare(b.no)), ctx())); break;
+      case 'regenDaily': Object.assign(daily, autoDaily(S.dailyDate)); delete daily.isNew; await DB.put('kv', daily, daily.id); S.keepScroll = true; render(); toast('已重新帶入'); break;
+      case 'exportDaily': {
+        const d = { ...daily }; delete d.isNew; await DB.put('kv', d, d.id);
+        const list = el.dataset.all === '1' ? S.insps.filter(x => x.date === S.dailyDate).sort((a, b) => a.no.localeCompare(b.no)) : [];
+        await exportDocs(`監造報表_${roc(S.dailyDate, '')}`, async doc => { FORMS.addDaily(doc, d, ctx()); for (const x of list) { doc.pageBreak(); await FORMS.addInspection(doc, x, ctx()); } });
+        break;
+      }
+      case 'backup': await backup(); break;
+      case 'restore': $('#pickBackup').value = ''; $('#pickBackup').click(); break;
+      case 'wipe':
+        if (!confirm('清空這台裝置上的全部抽查、追蹤、報表與照片？這個動作無法復原，建議先匯出備份。')) break;
+        if (prompt('請輸入「清空」兩字確認') !== '清空') break;
+        for (const s of ['kv', 'insp', 'ncr', 'photo']) await DB.clear(s);
+        await load(); go('home'); toast('已清空'); break;
+    }
+    if (S.view === 'settings') showQuota();
+  });
+
+  async function load() {
+    S.project = Object.assign({}, DEFAULT_PROJECT, (await DB.get('kv', 'project')) || {});
+    S.project.seq = Object.assign({ insp: 0, ncr: 0 }, S.project.seq);
+    S.insps = await DB.all('insp'); S.ncrs = await DB.all('ncr');
+    await saveProject();
+  }
+  (async () => {
+    try { await dbOpen(); } catch (e) { $('#app').innerHTML = '<p>這個瀏覽器無法使用本機資料庫（IndexedDB），請改用 Chrome、Edge 或 Safari。</p>'; return; }
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+    await load(); render();
+  })();
+})();
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>
