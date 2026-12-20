@@ -1,5 +1,5 @@
 /* 離線快取：先用網路拿最新版，沒網路時用快取 */
-const CACHE = 'supv-forms-66c80d3f8d';
+const CACHE = 'supv-forms-7ebb035e61';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
