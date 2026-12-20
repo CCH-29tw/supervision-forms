@@ -127,15 +127,40 @@ table.list tr.click:hover td{background:#f7faff}
   .dl-row>div{flex:1;min-width:0}
   .dl-row b{display:block}
   .dl-row small{display:block;color:#6b7280;font-size:13px;overflow-wrap:anywhere}
-  .dl-row button{flex:0 0 auto;min-width:72px}
+  .dl-btns{display:flex;gap:6px;flex:0 0 auto}
+  .dl-btns button{min-width:64px;padding:8px 10px}
+  @media(max-width:640px){ .dl-row{flex-wrap:wrap} .dl-btns{flex:1 1 100%} .dl-btns button{flex:1} }
   .dl-row.off b{color:#9ca3af}
   .dl-actions{display:flex;flex-direction:column;gap:8px;margin:10px 0}
   .dl-actions button{padding:12px;font-size:16px}
   #modalBox .chips{margin-bottom:6px}
+  .u-group{margin-top:10px}
+  .u-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:14px}
+  .u-bar{flex:1;height:6px;background:#eef1f5;border-radius:3px;overflow:hidden;min-width:40px}
+  .u-bar i{display:block;height:100%;background:var(--c)}
+  .u-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+  .u-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:7px 8px 16px;border-radius:8px;border:1px solid transparent;font:inherit;cursor:pointer;min-height:64px;overflow:hidden}
+  .u-tile b{font-size:20px;line-height:1}
+  .u-tile span{font-size:12.5px;line-height:1.25;overflow-wrap:anywhere}
+  .u-tile small{position:absolute;right:6px;bottom:3px;font-size:10.5px;opacity:.8}
+  .u-tile em{position:absolute;right:5px;top:5px;font-style:normal;font-size:10.5px;background:var(--ng);color:#fff;border-radius:8px;padding:0 5px}
+  .u-tile.lv0{background:#fff;border:1px dashed #c9d1dc;color:#8a94a3}
+  .u-tile.lv1{background:#dbe8f7;color:#16365f}
+  .u-tile.lv2{background:#8fb5e3;color:#0d2747}
+  .u-tile.lv3{background:#1f4e8c;color:#fff}
+  .u-legend{display:flex;align-items:center;gap:4px;font-size:12px;color:#6b7280;flex-wrap:wrap}
+  .u-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:4px}
+  .u-legend i.lv0{border:1px dashed #c9d1dc;background:#fff}.u-legend i.lv1{background:#dbe8f7}.u-legend i.lv2{background:#8fb5e3}.u-legend i.lv3{background:#1f4e8c}
+  .u-legend em{font-style:normal;background:var(--ng);color:#fff;border-radius:8px;padding:0 5px;margin-left:6px}
+  .u-off{margin-top:6px;font-size:13px;color:#6b7280}
+  .u-off summary{cursor:pointer;padding:3px 0}
+  .u-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .u-chips span{border:1px dashed #c9d1dc;border-radius:6px;padding:2px 6px;font-size:12px;color:#6b7280;background:#fff}
+  @media(max-width:640px){ .u-grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
 </style>
 </head>
 <body>
-<header class="top"><div class="brand">監造表單系統<small>雛形 v0.4</small></div><div class="proj" id="projName"></div></header>
+<header class="top"><div class="brand">監造表單系統<small>雛形 v0.5</small></div><div class="proj" id="projName"></div></header>
 <nav class="tabs" id="tabs">
   <button data-act="go" data-v="home">總覽</button>
   <button data-act="go" data-v="insp">抽查紀錄</button>
@@ -1028,10 +1053,17 @@ table.list tr.click:hover td{background:#f7faff}
   const IS_PHONE = () => matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
   const IN_APP = () => /\bLine\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent);
   // 電腦直接下載；手機先跳出視窗，讓使用者自己按「儲存」或「分享」（在 LINE 內建瀏覽器裡直接下載常常沒反應）
-  function download(blob, name) {
-    if (!IS_PHONE()) { saveBlob(blob, name); return; }
-    const type = name.endsWith('.json') ? 'application/json' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-    const file = new File([blob], name, { type });
+  const MIME = name => name.endsWith('.json') ? 'application/json' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  const CAN_SHARE = () => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 't.docx', { type: MIME('t.docx') })] })); } catch (e) { return false; } };
+  let DELIVER = null;   // 下載／分享中心指定的方式：'download'｜'share'
+  async function download(blob, name) {
+    if (DELIVER === 'download') { saveBlob(blob, name); toast(IS_PHONE() ? '已下載，到手機的「下載」資料夾或「檔案」App 找' : '已下載 ' + name); return; }
+    if (DELIVER === 'share') {
+      try { await navigator.share({ files: [new File([blob], name, { type: MIME(name) })], title: name }); toast('已分享'); return; }
+      catch (e) { if (e.name === 'AbortError') return; }   // 產生檔案太久，瀏覽器不讓直接分享時，改跳出視窗再按一次
+    }
+    if (!IS_PHONE() && DELIVER !== 'share') { saveBlob(blob, name); return; }
+    const file = new File([blob], name, { type: MIME(name) });
     const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
     const kb = blob.size > 1048576 ? (blob.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(blob.size / 1024)) + ' KB';
     modal(`<h3 style="margin-top:0">檔案已產生</h3>
@@ -1097,6 +1129,31 @@ table.list tr.click:hover td{background:#f7faff}
   function go(view, id) { S.view = view; S.id = id || null; render(); }
 
   // 總覽
+  // 各抽查表使用次數：色塊越深代表抽查越多，灰色虛框是還沒用過，紅點是有缺失
+  const shortName = n => String(n).replace(/[（(]後續擴充[^）)]*[）)]/g, '').replace(/施工抽查紀錄表|抽查紀錄表|作業安全抽查表|安全抽查表|抽查表|施工品質|檢查紀錄表|查驗表|紀錄表/g, '').replace(/工程$/, '').replace(/，預拌，/, ' ') || n;
+  const usageLv = n => n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : 3;
+  function usageCard(byTpl) {
+    const groups = [['quality', '品質抽查'], ['material', '材料設備抽驗'], ['safety', '安全衛生抽查'], ['general', '其他']];
+    const all = allTpl();
+    const body = groups.map(([k, label]) => {
+      const list = all.filter(t => t.kind === k); if (!list.length) return '';
+      const used = list.filter(t => (byTpl[t.id] || {}).n).length;
+      if (k === 'general' && !used) return '';
+      return `<div class="u-group"><div class="u-head"><b>${label}</b><span class="muted">已用 ${used}／${list.length} 種</span>
+          <span class="u-bar"><i style="width:${Math.round(used / list.length * 100)}%"></i></span></div>
+        ${(() => {
+          const st = t => byTpl[t.id] || { n: 0, ng: 0, last: '' };
+          const on = list.filter(t => st(t).n).sort((x, y) => st(y).n - st(x).n), off = list.filter(t => !st(t).n);
+          const tile = t => { const b = st(t); return `<button class="u-tile lv${usageLv(b.n)}" data-act="usageGo" data-name="${h(t.name)}" title="${h(t.no)} ${h(t.name)}｜最近 ${roc(b.last, '/')}">
+            <b>${b.n}</b><span>${h(shortName(t.name))}</span>${b.ng ? `<em>缺失 ${b.ng}</em>` : ''}<small>${roc(b.last, '/').slice(4)}</small></button>`; };
+          return (on.length ? `<div class="u-grid">${on.map(tile).join('')}</div>` : '') +
+            (off.length ? `<details class="u-off"><summary>還沒抽查的 ${off.length} 種</summary><div class="u-chips">${off.map(t => `<span title="${h(t.no)} ${h(t.name)}">${h(shortName(t.name))}</span>`).join('')}</div></details>` : '');
+        })()}</div>`;
+    }).join('');
+    return `<div class="card"><div class="bar" style="margin:0 0 4px"><b>各抽查表使用次數</b><span class="spacer"></span>
+        <span class="u-legend"><i class="lv1"></i>1–2 <i class="lv2"></i>3–5 <i class="lv3"></i>6+ <em>缺失</em></span></div>
+      <p class="muted" style="margin:0 0 8px">對照監造計畫規定的抽查頻率，顏色越深抽查越多；點色塊看該表的紀錄，右下角是最近一次的日期（月/日）。還沒抽查過的表收在各類最後一行。</p>${body}</div>`;
+  }
   function vHome() {
     const t = todayISO(), m = t.slice(0, 7);
     const monthIns = S.insps.filter(r => (r.date || '').startsWith(m));
@@ -1109,15 +1166,12 @@ table.list tr.click:hover td{background:#f7faff}
       <div class="stat"><b>${monthIns.length}</b><span>本月抽查</span></div>
       <div class="stat ${open.length ? 'red' : ''}"><b>${open.length}</b><span>未結案缺失</span></div>
       <div class="stat ${over.length ? 'red' : ''}"><b>${over.length}</b><span>逾期未改善</span></div></div>
-      <button class="dl-big" data-act="dlCenter">⬇ 下載表單<small>監造報表、抽查表、缺失追蹤表、管制總表、備份</small></button>
+      <button class="dl-big" data-act="dlCenter">⬇ 下載／分享<small>監造報表、抽查表、缺失追蹤表、管制總表、備份</small></button>
       ${(() => { const pend = S.insps.flatMap(r => pendingTests(r).map(p => ({ r, ...p }))).filter(p => p.due && p.due <= addDays(t, 3)); return pend.length ? `<div class="banner ng" style="background:#fff8ea;border-color:#f1cf94">🧪 試驗報告到期或將到期：${pend.map(p => `<a href="#" data-act="openInsp" data-id="${p.r.id}">${h(p.r.no)} ${h(p.it.item)}（${roc(p.due, '/')}）</a>`).join('、')}</div>` : ''; })()}
       ${over.length ? `<div class="banner ng">⚠ 有 ${over.length} 件缺失已超過改善期限：${over.map(n => `<a href="#" data-act="openNcr" data-id="${n.id}">${h(n.no)}</a>`).join('、')}</div>` : ''}
       <div class="card"><div class="bar"><b>最近的抽查</b><span class="spacer"></span><button class="pri" data-act="newInsp">＋ 新增抽查</button></div>
       ${recent.length ? inspTable(recent) : '<p class="muted">還沒有抽查紀錄。按「新增抽查」，從監造計畫的抽查表挑一張開始。</p>'}</div>
-      <div class="card"><b>各抽查表使用次數</b><p class="muted">對照監造計畫規定的抽查頻率，看哪些工項抽查偏少。</p>
-      <table class="list"><tr><th>表號</th><th>抽查表</th><th>次數</th><th>有缺失</th><th>最近一次</th></tr>
-      ${allTpl().map(tp => { const b = byTpl[tp.id] || { n: 0, ng: 0, last: '' }; return `<tr><td>${h(tp.no)}</td><td>${h(tp.name)}</td><td>${b.n || '<span class="muted">0</span>'}</td><td>${b.ng || ''}</td><td>${b.last ? roc(b.last, '/') : ''}</td></tr>`; }).join('')}
-      </table></div>`;
+      ${usageCard(byTpl)}`;
   }
   function inspTable(list) {
     return `<table class="list"><tr><th>日期</th><th>編號</th><th>抽查表</th><th>位置</th><th>結果</th></tr>
@@ -1453,10 +1507,14 @@ table.list tr.click:hover td{background:#f7faff}
     const insps = S.insps.filter(r => inRange(r.date)), ncrs = S.ncrs.filter(n => inRange(n.date));
     const days = await dlDays(), mats = S.insps.filter(r => r.kind === 'material');
     const cur = ['today', 'week', 'month', 'all'].find(k => { const [a, b] = dlRange(k); return a === DL.from && b === DL.to; });
+    const share = CAN_SHARE();
     const row = (act, title, desc, n) => `<div class="dl-row ${n === 0 ? 'off' : ''}"><div><b>${title}</b><small>${desc}</small></div>
-      <button class="${n === 0 ? '' : 'pri'}" data-dl="${act}" ${n === 0 ? 'disabled' : ''}>下載</button></div>`;
+      <div class="dl-btns"><button class="${n === 0 ? '' : 'pri'}" data-dl="${act}" data-mode="download" ${n === 0 ? 'disabled' : ''}>⬇ 下載</button>
+      ${share ? `<button data-dl="${act}" data-mode="share" ${n === 0 ? 'disabled' : ''}>↗ 分享</button>` : ''}</div></div>`;
     S.dlOpen = true;
-    modal(`<div class="bar" style="margin:0 0 6px"><h3 style="margin:0">下載表單</h3><span class="spacer"></span><button id="dlX">關閉</button></div>
+    modal(`<div class="bar" style="margin:0 0 6px"><h3 style="margin:0">下載／分享</h3><span class="spacer"></span><button id="dlX">關閉</button></div>
+      ${IN_APP() ? '<div class="banner ng">你是在 LINE（或其他 App）裡開啟，「下載」可能沒反應，請用「分享」，或按右上角選單改用 Chrome／Safari 開啟。</div>' : ''}
+      <p class="muted" style="margin:0 0 6px">「下載」存到這台裝置；${share ? '「分享」直接傳到 LINE、Email、雲端硬碟等。' : '這個瀏覽器不支援直接分享檔案，請下載後再傳送。'}</p>
       <div class="chips">${[['today', '今天'], ['week', '本週'], ['month', '本月'], ['all', '全部']].map(([k, l]) => `<span class="chip ${cur === k ? 'on' : ''}" data-rg="${k}">${l}</span>`).join('')}</div>
       <div class="grid2 dl-dates"><label>從<input type="date" id="dlFrom" value="${DL.from}"></label><label>到<input type="date" id="dlTo" value="${DL.to}"></label></div>
       <p class="muted" style="margin:6px 0">期間：${rangeText()}　以下 Word 檔都含照片頁</p>
@@ -1472,9 +1530,10 @@ table.list tr.click:hover td{background:#f7faff}
     const onDate = () => { DL.touched = true; DL.from = $('#dlFrom').value; DL.to = $('#dlTo').value; if (DL.from && DL.to && DL.from > DL.to) [DL.from, DL.to] = [DL.to, DL.from]; dlCenter(); };
     $('#dlFrom').onchange = onDate; $('#dlTo').onchange = onDate;
     document.querySelectorAll('#modalBox [data-dl]').forEach(b => b.onclick = async () => {
-      b.disabled = true; b.textContent = '產生中…';
+      const label = b.textContent; b.disabled = true; b.textContent = '產生中…';
+      DELIVER = b.dataset.mode;
       try { await dlRun(b.dataset.dl, { insps, ncrs, days }); }
-      finally { if (document.body.contains(b)) { b.disabled = false; b.textContent = '下載'; } }
+      finally { DELIVER = null; if (document.body.contains(b)) { b.disabled = false; b.textContent = label; } }
     });
   }
   async function dlRun(kind, { insps, ncrs, days }) {
@@ -1496,7 +1555,7 @@ table.list tr.click:hover td{background:#f7faff}
   // ---------- 匯出 ----------
   async function exportDocs(name, builder) {
     toast('產生 Word 中…');
-    try { const doc = new DOCX.Doc(); await builder(doc); download(doc.blob(), safeName(name) + '.docx'); if (!IS_PHONE()) toast('已下載 ' + name + '.docx'); }
+    try { const doc = new DOCX.Doc(); await builder(doc); await download(doc.blob(), safeName(name) + '.docx'); if (!IS_PHONE() && !DELIVER) toast('已下載 ' + name + '.docx'); }
     catch (e) { console.error(e); alert('匯出失敗：' + e.message); }
   }
   async function exportInspections(list, name) {
@@ -1513,7 +1572,7 @@ table.list tr.click:hover td{background:#f7faff}
     for (const k of await DB.keys('kv')) if (String(k).startsWith('daily:')) dailies.push(await DB.get('kv', k));
     const data = { app: 'supervision-forms', version: 1, exportedAt: new Date().toISOString(), project: S.project, templates: (await DB.get('kv', 'templates')) || null, insps: S.insps, ncrs: S.ncrs, dailies, photos: [] };
     for (const p of photos) data.photos.push({ ...p, blob: undefined, data: await toB64(p.blob) });
-    download(new Blob([JSON.stringify(data)], { type: 'application/json' }), `監造表單備份_${roc(todayISO(), '')}.json`);
+    await download(new Blob([JSON.stringify(data)], { type: 'application/json' }), `監造表單備份_${roc(todayISO(), '')}.json`);
   }
   async function restore(file) {
     let data; try { data = JSON.parse(await file.text()); } catch (e) { alert('不是有效的備份檔'); return; }
@@ -1655,6 +1714,7 @@ table.list tr.click:hover td{background:#f7faff}
       }
       case 'backup': await backup(); break;
       case 'dlCenter': await dlCenter(); break;
+      case 'usageGo': S.filter = { q: el.dataset.name, kind: '', month: '' }; go('insp'); break;
       case 'restore': $('#pickBackup').value = ''; $('#pickBackup').click(); break;
       case 'importPlan': $('#pickPlan').value = ''; $('#pickPlan').click(); break;
       case 'resetTpl':
