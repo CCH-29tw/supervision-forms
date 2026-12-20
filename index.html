@@ -157,10 +157,35 @@ table.list tr.click:hover td{background:#f7faff}
   .u-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
   .u-chips span{border:1px dashed #c9d1dc;border-radius:6px;padding:2px 6px;font-size:12px;color:#6b7280;background:#fff}
   @media(max-width:640px){ .u-grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  /* ===== v0.6 外觀：膠囊按鈕、依功能分色、淺藍灰底＋白色圓角卡片 ===== */
+  :root{--c:#1f3f6b;--blue:#2f6fed;--green:#12915a;--teal:#0e8c8c;--slate:#64748b;--red:#e04848;--bg:#e6ecf3}
+  body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;background:var(--bg);font-size:16px}
+  header.top{background:var(--c)}
+  .card{border:0;border-radius:16px;box-shadow:0 1px 3px rgba(15,35,70,.08)}
+  button,.btn{border:0;border-radius:22px;padding:9px 16px;font-weight:700;background:#dde4ed;color:#334155;min-height:40px}
+  button:hover{filter:brightness(.96);border-color:transparent}
+  button.pri{background:var(--blue);color:#fff}
+  button.ok,button.dl{background:var(--green);color:#fff}
+  button.sh{background:var(--teal);color:#fff}
+  button.danger{background:var(--red);color:#fff}
+  button.sm{min-height:32px;padding:5px 12px;font-size:13px}
+  button:disabled{opacity:.5}
+  .res button{border-radius:10px;min-height:0;font-weight:400;background:#fff;border:1px solid var(--line)}
+  nav.tabs{background:var(--bg);border:0;padding:8px 8px 6px;gap:6px}
+  nav.tabs button{border:0;border-radius:22px;background:#fff;color:#334155;font-weight:700;min-height:40px;box-shadow:0 1px 2px rgba(15,35,70,.08)}
+  nav.tabs button.on{background:var(--teal);color:#fff;border:0}
+  @media(max-width:640px){ nav.tabs{gap:4px;padding:6px 4px} nav.tabs button{padding:6px 2px;font-size:13.5px} }
+  input,textarea,select{border-radius:10px}
+  input.locked{background:#eef2f6;color:#475569}
+  .dl-big{background:var(--green);border-radius:16px}
+  .dl-btns button{min-width:84px}
+  .dl-empty{background:#f4f7fa;border-radius:12px;padding:14px;text-align:center;color:#6b7280}
+  .chip{border-radius:22px;font-weight:700}
+  table.list th{background:#eef3f8}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand">監造表單系統<small>雛形 v0.5</small></div><div class="proj" id="projName"></div></header>
+<header class="top"><div class="brand">監造表單系統<small>佳綸工程科技｜v0.6</small></div><div class="proj" id="projName"></div></header>
 <nav class="tabs" id="tabs">
   <button data-act="go" data-v="home">總覽</button>
   <button data-act="go" data-v="insp">抽查紀錄</button>
@@ -283,8 +308,8 @@ table.list tr.click:hover td{background:#f7faff}
       const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
       const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
         `<w:document xmlns:w="${W}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">` +
-        `<w:body>${this.body.join('')}<w:p/>` +
-        `<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1020" w:right="1020" w:bottom="1020" w:left="1020" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>` +
+        `<w:body>${this.body.join('')}<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p>` +  // 文件結尾必備的空段落縮到最小，避免多出一張空白頁
+        `<w:sectPr>${this.footer ? '<w:footerReference w:type="default" r:id="rIdFooter"/>' : ''}<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1020" w:right="1020" w:bottom="1020" w:left="1020" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>` +
         `</w:body></w:document>`;
       const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="${W}"><w:docDefaults><w:rPrDefault><w:rPr>` +
         `<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="標楷體" w:cs="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-US" w:eastAsia="zh-TW"/>` +
@@ -293,13 +318,20 @@ table.list tr.click:hover td{background:#f7faff}
         `<w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:left w:w="108" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`;
       const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
         `<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+        (this.footer ? `<Relationship Id="rIdFooter" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>` : '') +
         this.media.map(m => `<Relationship Id="${m.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${m.name}"/>`).join('') +
         `</Relationships>`;
       const ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
         `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>` +
         `<Default Extension="jpeg" ContentType="image/jpeg"/>` +
         `<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>` +
-        `<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`;
+        `<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>` +
+        (this.footer ? `<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>` : '') + `</Types>`;
+      // 頁尾：公司名稱＋頁碼（每頁都印）
+      const fr = (t, extra = '') => `<w:r><w:rPr><w:color w:val="666666"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr>${extra}${t ? `<w:t xml:space="preserve">${X(t)}</w:t>` : ''}</w:r>`;
+      const footer = this.footer ? `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="${W}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+        `<w:p><w:pPr><w:jc w:val="center"/></w:pPr>${fr(this.footer + '　第 ')}${fr('', '<w:fldChar w:fldCharType="begin"/>')}${fr('', '<w:instrText xml:space="preserve"> PAGE </w:instrText>')}` +
+        `${fr('', '<w:fldChar w:fldCharType="separate"/>')}${fr('1')}${fr('', '<w:fldChar w:fldCharType="end"/>')}${fr(' 頁')}</w:p></w:ftr>` : '';
       const root = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
         `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
       return zip([
@@ -308,6 +340,7 @@ table.list tr.click:hover td{background:#f7faff}
         { name: 'word/document.xml', data: doc },
         { name: 'word/styles.xml', data: styles },
         { name: 'word/_rels/document.xml.rels', data: rels },
+        ...(this.footer ? [{ name: 'word/footer1.xml', data: footer }] : []),
         ...this.media.map(m => ({ name: 'word/media/' + m.name, data: m.bytes })),
       ], 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
     }
@@ -947,6 +980,8 @@ table.list tr.click:hover td{background:#f7faff}
   };
 
   // ---------- 狀態 ----------
+  // 本系統為佳綸工程科技有限公司監造案件專用：監造單位固定，Word 每頁頁尾印公司名稱
+  const COMPANY = '佳綸工程科技有限公司';
   const DEFAULT_PROJECT = {
     name: '六塊寮排水1K+155~2K+320、3K+370~3K+505治理工程(1工區)',
     owner: '臺南市政府水利局', supervisor: '佳綸工程科技有限公司', contractor: '大灣營造股份有限公司',
@@ -1144,15 +1179,15 @@ table.list tr.click:hover td{background:#f7faff}
         ${(() => {
           const st = t => byTpl[t.id] || { n: 0, ng: 0, last: '' };
           const on = list.filter(t => st(t).n).sort((x, y) => st(y).n - st(x).n), off = list.filter(t => !st(t).n);
-          const tile = t => { const b = st(t); return `<button class="u-tile lv${usageLv(b.n)}" data-act="usageGo" data-name="${h(t.name)}" title="${h(t.no)} ${h(t.name)}｜最近 ${roc(b.last, '/')}">
+          const tile = t => { const b = st(t); return `<button class="u-tile lv${usageLv(b.n)}" data-act="usageGo" data-name="${h(t.name)}" title="${h(t.name)}｜最近 ${roc(b.last, '/')}">
             <b>${b.n}</b><span>${h(shortName(t.name))}</span>${b.ng ? `<em>缺失 ${b.ng}</em>` : ''}<small>${roc(b.last, '/').slice(4)}</small></button>`; };
           return (on.length ? `<div class="u-grid">${on.map(tile).join('')}</div>` : '') +
-            (off.length ? `<details class="u-off"><summary>還沒抽查的 ${off.length} 種</summary><div class="u-chips">${off.map(t => `<span title="${h(t.no)} ${h(t.name)}">${h(shortName(t.name))}</span>`).join('')}</div></details>` : '');
+            (off.length ? `<details class="u-off"><summary>還沒抽查的 ${off.length} 種</summary><div class="u-chips">${off.map(t => `<span title="${h(t.name)}">${h(shortName(t.name))}</span>`).join('')}</div></details>` : '');
         })()}</div>`;
     }).join('');
     return `<div class="card"><div class="bar" style="margin:0 0 4px"><b>各抽查表使用次數</b><span class="spacer"></span>
         <span class="u-legend"><i class="lv1"></i>1–2 <i class="lv2"></i>3–5 <i class="lv3"></i>6+ <em>缺失</em></span></div>
-      <p class="muted" style="margin:0 0 8px">對照監造計畫規定的抽查頻率，顏色越深抽查越多；點色塊看該表的紀錄，右下角是最近一次的日期（月/日）。還沒抽查過的表收在各類最後一行。</p>${body}</div>`;
+      <p class="muted" style="margin:0 0 8px">對照監造計畫規定的抽查頻率，顏色越深抽查越多，點色塊看紀錄。</p>${body}</div>`;
   }
   function vHome() {
     const t = todayISO(), m = t.slice(0, 7);
@@ -1193,14 +1228,14 @@ table.list tr.click:hover td{background:#f7faff}
         <label>類別<select data-ff="kind"><option value="">全部</option>${Object.entries(KIND_LABEL).map(([k, v]) => `<option value="${k}" ${S.filter.kind === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
         <label>月份<input type="month" data-ff="month" value="${h(S.filter.month)}"></label></div>
       ${list.length ? inspTable(list) : '<p class="muted">沒有符合條件的紀錄。</p>'}
-      <div class="bar" style="margin-top:12px"><button data-act="exportList">匯出這些紀錄（Word）</button><button data-act="exportMatSum">材料檢(試)驗管制總表（表5.5）</button></div>`;
+      <div class="bar" style="margin-top:12px"><button data-act="exportList">匯出這些紀錄（Word）</button><button data-act="exportMatSum">材料檢(試)驗管制總表</button></div>`;
   }
 
   function newInspDialog() {
     let kind = 'quality';
     const draw = q => {
       const list = (T[kind] || []).filter(t => !q || t.name.includes(q));
-      $('#tplList').innerHTML = list.map(t => `<div data-tpl="${t.id}"><b>${h(t.name)}</b><small>${kind === 'material' ? h([t.contractItem, t.qty].filter(Boolean).join('・') || '表5.1＋5.2') : h(t.no) + '・' + (t.items.length ? t.items.length + ' 項' : '自由填寫')}</small></div>`).join('') || '<div class="muted">沒有符合的表</div>';
+      $('#tplList').innerHTML = list.map(t => `<div data-tpl="${t.id}"><b>${h(t.name)}</b><small>${kind === 'material' ? (t.qty ? '契約數量 ' + h(t.qty) : '自行填寫') : t.items.length ? t.items.length + ' 個檢查項目' : '自由填寫'}</small></div>`).join('') || '<div class="muted">沒有符合的表</div>';
     };
     modal(`<h3 style="margin-top:0">新增抽查：選擇抽查表</h3>
       <div class="chips" id="kindChips">${Object.entries(KIND_LABEL).map(([k, v]) => `<span class="chip ${k === kind ? 'on' : ''}" data-k="${k}">${v}</span>`).join('')}</div>
@@ -1236,8 +1271,8 @@ table.list tr.click:hover td{background:#f7faff}
     const m = r.mat; const c = counts(r);
     const f = (k, label, ph, type) => `<label>${label}<input ${type ? `type="${type}"` : ''} data-f="mat.${k}" value="${h(m[k])}" placeholder="${h(ph || '')}"></label>`;
     let html = `<div class="bar"><button data-act="go" data-v="insp">← 抽查紀錄</button><span class="save-state" id="saveState"></span><span class="spacer"></span>
-      <button data-act="exportInsp">匯出 Word</button><button class="danger" data-act="delInsp">刪除</button></div>
-      <h2>材料設備抽驗<small>表5.1＋表5.2｜${h(r.no)}</small></h2>
+      <button class="ok" data-act="exportInsp">匯出 Word</button><button class="danger" data-act="delInsp">刪除</button></div>
+      <h2>材料設備抽驗<small>${h(r.no)}</small></h2>
       <div class="card">${r.tplId === 'm99' ? f('name', '材料名稱', '例：PVC排水管 Ø10cm') : `<b>${h(m.name)}</b>`}
         ${m.contractItem || m.contractQty ? `<p class="muted" style="margin:2px 0 6px">契約項次 ${h(m.contractItem)}　契約數量 ${h(m.contractQty)}</p>` : ''}
         ${m.freq ? `<p class="muted" style="margin:0 0 8px">規定抽樣頻率：${h(m.freq)}</p>` : ''}
@@ -1292,8 +1327,8 @@ table.list tr.click:hover td{background:#f7faff}
     const c = counts(r); const safety = r.kind === 'safety';
     const ngCount = r.kind === 'general' ? (r.general.result === '不符合' ? 1 : 0) : c['╳'];
     let html = `<div class="bar"><button data-act="go" data-v="insp">← 抽查紀錄</button><span class="save-state" id="saveState"></span><span class="spacer"></span>
-      <button data-act="exportInsp">匯出 Word</button><button class="danger" data-act="delInsp">刪除</button></div>
-      <h2>${h(r.tplName)}<small>${h(r.tplNo)}｜${h(r.no)}</small></h2>
+      <button class="ok" data-act="exportInsp">匯出 Word</button><button class="danger" data-act="delInsp">刪除</button></div>
+      <h2>${h(r.tplName)}<small>${h(r.no)}</small></h2>
       <div class="card"><div class="grid2">
         <label>分項工程名稱<input data-f="sub" value="${h(r.sub)}" placeholder="例：1K+155~1K+300 護岸"></label>
         <label>${safety ? '抽查' : '檢查'}位置（樁號）<input data-f="location" value="${h(r.location)}" placeholder="例：1K+200 左岸"></label>
@@ -1350,7 +1385,7 @@ table.list tr.click:hover td{background:#f7faff}
     const f = S.ncrFilter;
     const list = [...S.ncrs].filter(n => f === 'all' || (f === 'open' && !ncrClosed(n)) || (f === 'over' && isOverdue(n)) || (f === 'closed' && ncrClosed(n)))
       .sort((a, b) => b.no.localeCompare(a.no));
-    return `<div class="bar"><h2 style="margin:0">不符合事項追蹤</h2><span class="spacer"></span><button data-act="exportNcrSum">匯出追蹤管制總表（表6.42）</button></div>
+    return `<div class="bar"><h2 style="margin:0">不符合事項追蹤</h2><span class="spacer"></span><button data-act="exportNcrSum">匯出追蹤管制總表</button></div>
       <div class="chips" style="margin-bottom:10px">${[['open', '改善中'], ['over', '逾期'], ['closed', '已結案'], ['all', '全部']].map(([k, v]) => `<span class="chip ${f === k ? 'on' : ''}" data-act="ncrF" data-v="${k}">${v}</span>`).join('')}</div>
       ${list.length ? `<table class="list"><tr><th>編號</th><th>抽查日期</th><th>缺失</th><th>限期</th><th>狀態</th></tr>
       ${list.map(n => { const r = inspById(n.inspId); return `<tr class="click" data-act="openNcr" data-id="${n.id}"><td>${h(n.no)}</td><td>${roc(n.date, '/')}</td><td>${h(r ? r.tplName : '')}<div class="muted">${h(String(n.defects).split('\n').slice(0, 2).join(' '))}</div></td><td>${roc(n.deadline, '/')}</td><td>${ncrTag(n)}</td></tr>`; }).join('')}</table>` : '<p class="muted">沒有資料。抽查時判定為「╳」的項目，可以一鍵開立追蹤改善表。</p>'}`;
@@ -1361,7 +1396,7 @@ table.list tr.click:hover td{background:#f7faff}
     const ph = (k, label) => `<div style="margin-bottom:10px"><b>${label}</b><div class="thumbs">${(n.photos[k] || []).map(p => `<img data-pid="${p}" data-act="nphoto" data-k="${k}" data-id="${p}">`).join('')}
       <button class="sm" data-act="addNPhoto" data-k="${k}" data-cam="1">📷 拍照</button><button class="sm" data-act="addNPhoto" data-k="${k}">🖼 選照片</button></div></div>`;
     return `<div class="bar"><button data-act="go" data-v="ncr">← 缺失追蹤</button><span class="save-state" id="saveState"></span><span class="spacer"></span>
-      <button data-act="exportNcr">匯出 Word（表6.40＋6.41）</button><button class="danger" data-act="delNcr">刪除</button></div>
+      <button class="ok" data-act="exportNcr">匯出 Word</button><button class="danger" data-act="delNcr">刪除</button></div>
       <h2>不符合事項追蹤改善表<small>${h(n.no)}</small> ${ncrTag(n)}</h2>
       ${r ? `<p class="muted">來源抽查：<a href="#" data-act="openInsp" data-id="${r.id}">${h(r.no)} ${h(r.tplName)}</a>　${h(r.location)}</p>` : ''}
       <div class="card"><div class="grid3">
@@ -1457,7 +1492,7 @@ table.list tr.click:hover td{background:#f7faff}
     return `<h2>設定</h2>
       <div class="card"><b>工程基本資料</b>（會印在每張表上）
         ${f('name', '工程名稱')}
-        <div class="grid3">${f('owner', '主辦機關')}${f('supervisor', '監造單位')}${f('contractor', '承攬廠商')}
+        <div class="grid3">${f('owner', '主辦機關')}<label>監造單位<input value="${COMPANY}" readonly class="locked" title="本系統為${COMPANY}專用，監造單位固定"></label>${f('contractor', '承攬廠商')}
         ${f('startDate', '開工日期（民國，如 112.03.24）')}${f('plannedEnd', '預定完工日期')}${f('actualEnd', '實際完工日期')}
         ${f('contractDays', '契約工期（天）')}${f('changeCount', '契約變更次數')}${f('extendDays', '工期展延天數')}
         ${f('amountOrig', '原契約金額')}${f('amountNow', '變更後契約金額')}${f('inspector', '預設監造現場人員')}</div></div>
@@ -1470,7 +1505,7 @@ table.list tr.click:hover td{background:#f7faff}
         <div class="bar"><button class="pri" data-act="backup">匯出備份檔</button><button data-act="restore">匯入備份檔</button><span class="spacer"></span><button class="danger" data-act="wipe">清空全部資料</button></div></div>
       <div class="card"><b>匯入專案（讀入監造計畫 docx）</b>
         <p class="muted">選另一案的監造計畫 Word 檔（.docx），系統會找出施工抽查紀錄表、安全衛生抽查表、材料品質管理標準與材料送審管制總表，以及工程名稱、主辦機關、監造單位、承攬廠商、開工日期，先預覽再套用。檔案只在這台裝置上讀取，不會上傳。</p>
-        <p style="margin:6px 0">目前範本：${h(T.source)}<br><span class="muted">品質抽查紀錄表 ${T.quality.length} 種、材料 ${T.material.length - 1} 種、安全衛生抽查表 ${T.safety.length} 種，另有表6.43「施工品質抽查紀錄表」供未訂表單的項目使用。</span></p>
+        <p style="margin:6px 0">目前範本：${h(T.source)}<br><span class="muted">品質抽查 ${T.quality.length} 種、材料 ${T.material.length - 1} 種、安全衛生 ${T.safety.length} 種</span></p>
         <div class="bar"><button class="pri" data-act="importPlan">選擇監造計畫 docx</button>${T.custom ? '<button data-act="resetTpl">恢復內建範本</button>' : ''}</div></div>`;
   }
   async function showQuota() {
@@ -1508,23 +1543,23 @@ table.list tr.click:hover td{background:#f7faff}
     const days = await dlDays(), mats = S.insps.filter(r => r.kind === 'material');
     const cur = ['today', 'week', 'month', 'all'].find(k => { const [a, b] = dlRange(k); return a === DL.from && b === DL.to; });
     const share = CAN_SHARE();
-    const row = (act, title, desc, n) => `<div class="dl-row ${n === 0 ? 'off' : ''}"><div><b>${title}</b><small>${desc}</small></div>
-      <div class="dl-btns"><button class="${n === 0 ? '' : 'pri'}" data-dl="${act}" data-mode="download" ${n === 0 ? 'disabled' : ''}>⬇ 下載</button>
-      ${share ? `<button data-dl="${act}" data-mode="share" ${n === 0 ? 'disabled' : ''}>↗ 分享</button>` : ''}</div></div>`;
+    const row = (act, title, desc, n) => !n ? '' : `<div class="dl-row"><div><b>${title}</b><small>${desc}</small></div>
+      <div class="dl-btns"><button class="dl" data-dl="${act}" data-mode="download">⬇ 下載</button>
+      ${share ? `<button class="sh" data-dl="${act}" data-mode="share">↗ 分享</button>` : ''}</div></div>`;
+    const periodRows = row('daily', '監造報表＋當日抽查表', `${days.length} 天：${days.slice(0, 4).map(d => roc(d, '/')).join('、')}${days.length > 4 ? '…' : ''}`, days.length) +
+      row('insp', '抽查紀錄表', `${insps.length} 份`, insps.length) + row('ncr', '不符合事項追蹤改善表', `${ncrs.length} 份`, ncrs.length);
+    const allRows = row('ncrSum', '不符合事項追蹤管制總表', `共 ${S.ncrs.length} 件`, S.ncrs.length) +
+      row('matSum', '材料設備檢(試)驗管制總表', `材料抽驗 ${mats.length} 次`, mats.length) +
+      row('backup', '備份檔（換手機或保存用）', `${S.insps.length} 筆抽查、${S.ncrs.length} 筆追蹤和全部照片`, S.insps.length + S.ncrs.length);
     S.dlOpen = true;
     modal(`<div class="bar" style="margin:0 0 6px"><h3 style="margin:0">下載／分享</h3><span class="spacer"></span><button id="dlX">關閉</button></div>
       ${IN_APP() ? '<div class="banner ng">你是在 LINE（或其他 App）裡開啟，「下載」可能沒反應，請用「分享」，或按右上角選單改用 Chrome／Safari 開啟。</div>' : ''}
-      <p class="muted" style="margin:0 0 6px">「下載」存到這台裝置；${share ? '「分享」直接傳到 LINE、Email、雲端硬碟等。' : '這個瀏覽器不支援直接分享檔案，請下載後再傳送。'}</p>
+      ${share ? '' : '<p class="muted" style="margin:0 0 6px">這個瀏覽器不支援直接分享檔案，請下載後再傳送。</p>'}
       <div class="chips">${[['today', '今天'], ['week', '本週'], ['month', '本月'], ['all', '全部']].map(([k, l]) => `<span class="chip ${cur === k ? 'on' : ''}" data-rg="${k}">${l}</span>`).join('')}</div>
       <div class="grid2 dl-dates"><label>從<input type="date" id="dlFrom" value="${DL.from}"></label><label>到<input type="date" id="dlTo" value="${DL.to}"></label></div>
-      <p class="muted" style="margin:6px 0">期間：${rangeText()}　以下 Word 檔都含照片頁</p>
-      ${row('daily', '監造報表（表2.2）＋當日抽查表', days.length ? `${days.length} 天：${days.slice(0, 4).map(d => roc(d, '/')).join('、')}${days.length > 4 ? '…' : ''}，每天一份報表接著當天的抽查表` : '這段期間沒有報表或抽查', days.length)}
-      ${row('insp', '抽查紀錄表', `${insps.length} 份（品質、材料、安全衛生）`, insps.length)}
-      ${row('ncr', '不符合事項追蹤改善表（表6.40＋改善照片）', `${ncrs.length} 份（依開立日期）`, ncrs.length)}
-      <p class="muted" style="margin:10px 0 4px">不分期間（全部紀錄）</p>
-      ${row('ncrSum', '不符合事項追蹤管制總表（表6.42）', `共 ${S.ncrs.length} 件`, S.ncrs.length)}
-      ${row('matSum', '材料設備檢(試)驗管制總表（表5.5）', `材料抽驗 ${mats.length} 次`, null)}
-      ${row('backup', '備份檔（換手機或保存用）', `${S.insps.length} 筆抽查、${S.ncrs.length} 筆追蹤和全部照片，在「設定」頁匯入`, S.insps.length + S.ncrs.length)}`);
+      <p class="muted" style="margin:6px 0">期間：${rangeText()}</p>
+      ${periodRows || '<p class="dl-empty">這段期間沒有紀錄，換個期間看看。</p>'}
+      ${allRows ? `<p class="muted" style="margin:12px 0 4px">全部紀錄</p>${allRows}` : ''}`);
     $('#dlX').onclick = closeModal;
     document.querySelectorAll('#modalBox [data-rg]').forEach(c => c.onclick = () => { DL.touched = true; dlCenter(c.dataset.rg); });
     const onDate = () => { DL.touched = true; DL.from = $('#dlFrom').value; DL.to = $('#dlTo').value; if (DL.from && DL.to && DL.from > DL.to) [DL.from, DL.to] = [DL.to, DL.from]; dlCenter(); };
@@ -1555,7 +1590,7 @@ table.list tr.click:hover td{background:#f7faff}
   // ---------- 匯出 ----------
   async function exportDocs(name, builder) {
     toast('產生 Word 中…');
-    try { const doc = new DOCX.Doc(); await builder(doc); await download(doc.blob(), safeName(name) + '.docx'); if (!IS_PHONE() && !DELIVER) toast('已下載 ' + name + '.docx'); }
+    try { const doc = new DOCX.Doc(); doc.footer = `${COMPANY}　監造`; await builder(doc); await download(doc.blob(), safeName(name) + '.docx'); if (!IS_PHONE() && !DELIVER) toast('已下載 ' + name + '.docx'); }
     catch (e) { console.error(e); alert('匯出失敗：' + e.message); }
   }
   async function exportInspections(list, name) {
@@ -1608,11 +1643,11 @@ table.list tr.click:hover td{background:#f7faff}
     const pj = res.project, nRec = S.insps.length + S.ncrs.length;
     modal(`<h3 style="margin-top:0">匯入專案：${h(file.name)}</h3>
       <div class="card"><label><input type="checkbox" id="impPj" ${Object.keys(pj).length ? 'checked' : ''} style="width:auto"> 套用工程基本資料</label>
-        <table class="mini">${Object.entries(PJ_LABEL).map(([k, l]) => `<tr><td class="muted">${l}</td><td>${pj[k] ? h(pj[k]) : '<span class="muted">（沒找到，保留：' + h(S.project[k] || '空白') + '）</span>'}</td></tr>`).join('')}</table></div>
-      ${list('quality', '品質抽查紀錄表', t => `${h(t.no)} ${h(t.name)} <span class="muted">${t.items.length} 項</span>`)}
-      ${list('safety', '安全衛生抽查表', t => `${h(t.no)} ${h(t.name)} <span class="muted">${t.items.length} 項</span>`)}
-      ${list('material', '材料', t => `${t.contractItem ? h(t.contractItem) + ' ' : ''}${h(t.name)} <span class="muted">${t.qty ? h(t.qty) + '・' : ''}${t.items.length ? t.items.length + ' 項標準' : '無標準，用通用檢查項目'}</span>`)}
-      ${res.skipped.length ? `<p class="muted">以下表格認得表號但讀不到檢查項目（可能放在文字方塊裡或格式特殊），需要時可用表6.43「施工品質抽查紀錄表」自由填寫：${res.skipped.map(h).join('、')}</p>` : ''}
+        <table class="mini">${Object.entries(PJ_LABEL).map(([k, l]) => `<tr><td class="muted">${l}</td><td>${k === 'supervisor' ? COMPANY + '<span class="muted">（固定）</span>' : pj[k] ? h(pj[k]) : '<span class="muted">（沒找到，保留：' + h(S.project[k] || '空白') + '）</span>'}</td></tr>`).join('')}</table></div>
+      ${list('quality', '品質抽查紀錄表', t => `${h(t.name)} <span class="muted">${t.items.length} 項</span>`)}
+      ${list('safety', '安全衛生抽查表', t => `${h(t.name)} <span class="muted">${t.items.length} 項</span>`)}
+      ${list('material', '材料', t => `${h(t.name)} <span class="muted">${t.qty ? h(t.qty) + '・' : ''}${t.items.length ? t.items.length + ' 項標準' : '無標準，用通用檢查項目'}</span>`)}
+      ${res.skipped.length ? `<p class="muted">以下表格認得表號但讀不到檢查項目（可能放在文字方塊裡或格式特殊），需要時可用「其他施工品質抽查」自由填寫：${res.skipped.map(x => h(x.replace(/^表\S+\s*/, ''))).join('、')}</p>` : ''}
       <p class="muted">材料標準是用名稱比對「材料品質管理標準」表配到「材料送審管制總表」的契約項目，多種強度寫在同一格的（例如 140/210/280）會整段帶入，請在抽驗時確認。</p>
       ${nRec ? `<div class="card"><label><input type="checkbox" id="impNew" style="width:auto"> 開新專案：清空這台裝置上現有的 ${S.insps.length} 筆抽查、${S.ncrs.length} 筆追蹤、監造報表與照片（會先自動下載備份檔）</label>
         <p class="muted" style="margin:4px 0 0">不勾選則保留現有紀錄，只換範本；已填的紀錄內容不受影響。</p></div>` : ''}
@@ -1630,7 +1665,7 @@ table.list tr.click:hover td{background:#f7faff}
         for (const k of await DB.keys('kv')) if (String(k).startsWith('daily:')) await DB.del('kv', k);
         S.project.seq = { insp: 0, ncr: 0 };
       }
-      if ($('#impPj').checked) for (const k of Object.keys(PJ_LABEL)) if (pj[k]) S.project[k] = pj[k];
+      if ($('#impPj').checked) for (const k of Object.keys(PJ_LABEL)) if (pj[k] && k !== 'supervisor') S.project[k] = pj[k];
       await saveProject();
       await DB.put('kv', tpl, 'templates');
       // 手機上備份檔是用「儲存／分享」視窗交出去的，不能把它關掉
@@ -1733,6 +1768,7 @@ table.list tr.click:hover td{background:#f7faff}
     applyTemplates((await DB.get('kv', 'templates')) || BUILTIN);
     S.project = Object.assign({}, DEFAULT_PROJECT, (await DB.get('kv', 'project')) || {});
     S.project.seq = Object.assign({ insp: 0, ncr: 0 }, S.project.seq);
+    S.project.supervisor = COMPANY;
     S.insps = await DB.all('insp'); S.ncrs = await DB.all('ncr');
     await saveProject();
   }
