@@ -22,6 +22,24 @@ nav.tabs button{flex:1;min-width:84px;border:0;background:none;padding:11px 8px;
 nav.tabs button.on{color:var(--c);border-bottom-color:var(--c);font-weight:700}
 @media(max-width:640px){nav.tabs button{min-width:66px;padding:11px 4px;font-size:14px}header .proj{display:none}}
 nav.tabs button{white-space:nowrap}
+nav.tabs button{flex:1 0 auto}
+nav.tabs{scrollbar-width:none}nav.tabs::-webkit-scrollbar{display:none}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+@media(max-width:640px){
+ .filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px;padding:10px}
+ .filters input,.filters select{min-width:0}
+ table.list tr td{border:0}
+ .filters label:first-child{grid-column:1/-1}
+ nav.tabs{overflow:visible}
+ nav.tabs button{flex:1 1 0;min-width:0;white-space:normal;line-height:1.25;padding:8px 2px;overflow-wrap:anywhere}
+ nav.tabs .badge{display:inline-block;margin-left:2px}
+ table.list tr.hd{display:none}
+ table.list,table.list tbody{display:block}
+ table.list tr{display:flex;flex-wrap:wrap;gap:2px 14px;padding:10px 8px;border-bottom:1px solid var(--line)}
+ table.list td{display:block;border:0;padding:0;min-width:0;overflow-wrap:anywhere}
+ table.list td[data-label]::before{content:attr(data-label) '　';color:#6b7280;font-size:.85em}
+ table.list td.blank{display:none}
+}
 nav.tabs .badge{background:var(--ng);color:#fff;border-radius:9px;font-size:11px;padding:0 6px;margin-left:4px}
 main{max-width:980px;margin:0 auto;padding:16px 14px 90px}
 h2{font-size:19px;margin:6px 0 12px}
@@ -102,10 +120,11 @@ table.list tr.click:hover td{background:#f7faff}
   .imp-list { max-height: 240px; overflow: auto; margin-top: 4px; }
   .imp-row { display: flex; gap: 6px; align-items: flex-start; font-size: 14px; padding: 3px 0; border-top: 1px dashed #eef1f5; }
   .imp-row input { width: auto; margin-top: 3px; }
+  @media(max-width:640px){ .it-head{flex-wrap:wrap} .it-head .txt{flex:1 1 100%;min-width:0} .res{flex-wrap:wrap} }
 </style>
 </head>
 <body>
-<header class="top"><div class="brand">監造表單系統<small>雛形 v0.3</small></div><div class="proj" id="projName"></div></header>
+<header class="top"><div class="brand">監造表單系統<small>雛形 v0.3.1</small></div><div class="proj" id="projName"></div></header>
 <nav class="tabs" id="tabs">
   <button data-act="go" data-v="home">總覽</button>
   <button data-act="go" data-v="insp">抽查紀錄</button>
@@ -1019,6 +1038,14 @@ table.list tr.click:hover td{background:#f7faff}
   const ctx = () => ({ project: S.project, getPhoto: id => DB.get('photo', id), ncrById, inspById, isOverdue, today: todayISO() });
 
   // ---------- 畫面 ----------
+  // 手機上把列表表格排成卡片：每格前面帶欄名（CSS 用 data-label 顯示）
+  function labelTables(root) {
+    root.querySelectorAll('table.list').forEach(t => {
+      if (!t.rows.length) return;
+      const hs = [...t.rows[0].cells].map(c => c.textContent.trim()); t.rows[0].classList.add('hd');
+      [...t.rows].slice(1).forEach(r => [...r.cells].forEach((c, i) => { c.dataset.label = hs[i] || ''; c.classList.toggle('blank', !c.textContent.trim() && !c.querySelector('img,button,input')); }));
+    });
+  }
   function render() {
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view || (S.view === 'inspEdit' && b.dataset.v === 'insp') || (S.view === 'ncrEdit' && b.dataset.v === 'ncr')));
     const open = S.ncrs.filter(n => !ncrClosed(n)).length;
@@ -1027,6 +1054,7 @@ table.list tr.click:hover td{background:#f7faff}
     const y = window.scrollY;
     const v = { home: vHome, insp: vInspList, inspEdit: vInspEdit, ncr: vNcrList, ncrEdit: vNcrEdit, daily: vDaily, settings: vSettings }[S.view];
     $('#app').innerHTML = v();
+    labelTables($('#app'));
     if (S.keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
     S.keepScroll = false;
     hydrate();
@@ -1071,12 +1099,13 @@ table.list tr.click:hover td{background:#f7faff}
   }
   function vInspList() {
     const list = filteredInsps();
-    return `<div class="bar"><h2 style="margin:0">抽查紀錄</h2><span class="spacer"></span><button data-act="exportList">匯出這些紀錄（Word）</button><button data-act="exportMatSum">材料檢(試)驗管制總表（表5.5）</button><button class="pri" data-act="newInsp">＋ 新增抽查</button></div>
-      <div class="card grid3">
+    return `<div class="bar"><h2 style="margin:0">抽查紀錄 <small class="muted">${list.length} 筆</small></h2><span class="spacer"></span><button class="pri" data-act="newInsp">＋ 新增抽查</button></div>
+      <div class="card filters">
         <label>搜尋<input data-ff="q" value="${h(S.filter.q)}" placeholder="編號、表名、位置"></label>
         <label>類別<select data-ff="kind"><option value="">全部</option>${Object.entries(KIND_LABEL).map(([k, v]) => `<option value="${k}" ${S.filter.kind === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
         <label>月份<input type="month" data-ff="month" value="${h(S.filter.month)}"></label></div>
-      ${list.length ? inspTable(list) : '<p class="muted">沒有符合條件的紀錄。</p>'}`;
+      ${list.length ? inspTable(list) : '<p class="muted">沒有符合條件的紀錄。</p>'}
+      <div class="bar" style="margin-top:12px"><button data-act="exportList">匯出這些紀錄（Word）</button><button data-act="exportMatSum">材料檢(試)驗管制總表（表5.5）</button></div>`;
   }
 
   function newInspDialog() {
