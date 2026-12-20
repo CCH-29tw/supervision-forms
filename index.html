@@ -121,10 +121,21 @@ table.list tr.click:hover td{background:#f7faff}
   .imp-row { display: flex; gap: 6px; align-items: flex-start; font-size: 14px; padding: 3px 0; border-top: 1px dashed #eef1f5; }
   .imp-row input { width: auto; margin-top: 3px; }
   @media(max-width:640px){ .it-head{flex-wrap:wrap} .it-head .txt{flex:1 1 100%;min-width:0} .res{flex-wrap:wrap} }
+  .dl-big{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;margin:0 0 12px;padding:14px 10px;font-size:18px;font-weight:700;color:#fff;background:var(--c);border:0;border-radius:var(--r);cursor:pointer}
+  .dl-big small{font-size:13px;font-weight:400;opacity:.9}
+  .dl-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+  .dl-row>div{flex:1;min-width:0}
+  .dl-row b{display:block}
+  .dl-row small{display:block;color:#6b7280;font-size:13px;overflow-wrap:anywhere}
+  .dl-row button{flex:0 0 auto;min-width:72px}
+  .dl-row.off b{color:#9ca3af}
+  .dl-actions{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+  .dl-actions button{padding:12px;font-size:16px}
+  #modalBox .chips{margin-bottom:6px}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand">監造表單系統<small>雛形 v0.3.1</small></div><div class="proj" id="projName"></div></header>
+<header class="top"><div class="brand">監造表單系統<small>雛形 v0.4</small></div><div class="proj" id="projName"></div></header>
 <nav class="tabs" id="tabs">
   <button data-act="go" data-v="home">總覽</button>
   <button data-act="go" data-v="insp">抽查紀錄</button>
@@ -1008,11 +1019,33 @@ table.list tr.click:hover td{background:#f7faff}
   // ---------- UI 共用 ----------
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2200); }
   function modal(html) { $('#modalBox').innerHTML = html; $('#modal').classList.add('on'); }
-  function closeModal() { $('#modal').classList.remove('on'); }
+  function closeModal() { $('#modal').classList.remove('on'); S.dlOpen = false; }
   $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
-  function download(blob, name) {
+  function saveBlob(blob, name) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
+  }
+  const IS_PHONE = () => matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
+  const IN_APP = () => /\bLine\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent);
+  // 電腦直接下載；手機先跳出視窗，讓使用者自己按「儲存」或「分享」（在 LINE 內建瀏覽器裡直接下載常常沒反應）
+  function download(blob, name) {
+    if (!IS_PHONE()) { saveBlob(blob, name); return; }
+    const type = name.endsWith('.json') ? 'application/json' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    const file = new File([blob], name, { type });
+    const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+    const kb = blob.size > 1048576 ? (blob.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(blob.size / 1024)) + ' KB';
+    modal(`<h3 style="margin-top:0">檔案已產生</h3>
+      <p style="word-break:break-all">📄 ${h(name)}<br><span class="muted">${kb}</span></p>
+      ${IN_APP() ? '<div class="banner ng">你是在 LINE（或其他 App）裡開啟這個網頁，可能無法直接下載。請用「分享」傳出去，或按右上角選單改用 Chrome／Safari 開啟。</div>' : ''}
+      <div class="dl-actions">
+        ${canShare ? '<button class="pri" id="dlShare">分享（傳到 LINE、Email、雲端硬碟…）</button>' : ''}
+        <button class="${canShare ? '' : 'pri'}" id="dlSave">儲存到手機</button>
+        ${S.dlOpen ? '<button id="dlBack">回下載清單</button>' : ''}<button id="dlClose">關閉</button></div>
+      <p class="muted">儲存後到手機的「下載」資料夾或「檔案」App 找；用 Word 或 WPS 開啟。</p>`);
+    if (canShare) $('#dlShare').onclick = async () => { try { await navigator.share({ files: [file], title: name }); closeModal(); } catch (e) { if (e.name !== 'AbortError') toast('分享失敗，請改用「儲存到手機」'); } };
+    $('#dlSave').onclick = () => { saveBlob(blob, name); toast('已開始下載'); };
+    $('#dlClose').onclick = closeModal;
+    if (S.dlOpen) $('#dlBack').onclick = () => dlCenter();
   }
   const safeName = s => String(s).replace(/[\\/:*?"<>|]/g, '_');
   function counts(r) { const c = { '○': 0, '╳': 0, '／': 0, '': 0 }; (r.items || []).forEach(i => c[i.result || '']++); return c; }
@@ -1076,6 +1109,7 @@ table.list tr.click:hover td{background:#f7faff}
       <div class="stat"><b>${monthIns.length}</b><span>本月抽查</span></div>
       <div class="stat ${open.length ? 'red' : ''}"><b>${open.length}</b><span>未結案缺失</span></div>
       <div class="stat ${over.length ? 'red' : ''}"><b>${over.length}</b><span>逾期未改善</span></div></div>
+      <button class="dl-big" data-act="dlCenter">⬇ 下載表單<small>監造報表、抽查表、缺失追蹤表、管制總表、備份</small></button>
       ${(() => { const pend = S.insps.flatMap(r => pendingTests(r).map(p => ({ r, ...p }))).filter(p => p.due && p.due <= addDays(t, 3)); return pend.length ? `<div class="banner ng" style="background:#fff8ea;border-color:#f1cf94">🧪 試驗報告到期或將到期：${pend.map(p => `<a href="#" data-act="openInsp" data-id="${p.r.id}">${h(p.r.no)} ${h(p.it.item)}（${roc(p.due, '/')}）</a>`).join('、')}</div>` : ''; })()}
       ${over.length ? `<div class="banner ng">⚠ 有 ${over.length} 件缺失已超過改善期限：${over.map(n => `<a href="#" data-act="openNcr" data-id="${n.id}">${h(n.no)}</a>`).join('、')}</div>` : ''}
       <div class="card"><div class="bar"><b>最近的抽查</b><span class="spacer"></span><button class="pri" data-act="newInsp">＋ 新增抽查</button></div>
@@ -1391,10 +1425,78 @@ table.list tr.click:hover td{background:#f7faff}
     if (el) el.textContent = `瀏覽器儲存空間：已用約 ${(e.usage / 1048576).toFixed(1)} MB／可用約 ${(e.quota / 1048576).toFixed(0)} MB`;
   }
 
+  // ---------- 下載中心 ----------
+  const DL = { from: '', to: '' };
+  function dlRange(k) {
+    const t = todayISO(), d = new Date();
+    if (k === 'today') return [t, t];
+    if (k === 'week') { const wd = (d.getDay() + 6) % 7; return [addDays(t, -wd), t]; }
+    if (k === 'month') return [t.slice(0, 8) + '01', t];
+    return ['', ''];
+  }
+  const inRange = d => (!DL.from || d >= DL.from) && (!DL.to || d <= DL.to);
+  const rangeText = () => !DL.from && !DL.to ? '全部' : DL.from === DL.to ? roc(DL.from, '/') : `${DL.from ? roc(DL.from, '/') : '最早'}～${DL.to ? roc(DL.to, '/') : '今天'}`;
+  const rangeTag = () => !DL.from && !DL.to ? '全部' : DL.from === DL.to ? roc(DL.from, '') : `${DL.from ? roc(DL.from, '') : ''}-${DL.to ? roc(DL.to, '') : ''}`;
+  async function dailyFor(date) {
+    const saved = await DB.get('kv', 'daily:' + date);
+    if (saved) { const d = { ...saved }; delete d.isNew; return d; }
+    return { id: 'daily:' + date, date, reportNo: reportNoFor(date), weatherAM: '', weatherPM: '', plannedPct: '', actualPct: '', s1: '', preCheck: '完成', ...autoDaily(date) };
+  }
+  async function dlDays() {
+    const days = new Set(S.insps.filter(r => inRange(r.date)).map(r => r.date));
+    for (const k of await DB.keys('kv')) if (String(k).startsWith('daily:') && inRange(k.slice(6))) days.add(k.slice(6));
+    return [...days].sort();
+  }
+  async function dlCenter(rangeKey) {
+    if (rangeKey) [DL.from, DL.to] = dlRange(rangeKey);
+    else if (!DL.from && !DL.to && !DL.touched) [DL.from, DL.to] = dlRange('today');
+    const insps = S.insps.filter(r => inRange(r.date)), ncrs = S.ncrs.filter(n => inRange(n.date));
+    const days = await dlDays(), mats = S.insps.filter(r => r.kind === 'material');
+    const cur = ['today', 'week', 'month', 'all'].find(k => { const [a, b] = dlRange(k); return a === DL.from && b === DL.to; });
+    const row = (act, title, desc, n) => `<div class="dl-row ${n === 0 ? 'off' : ''}"><div><b>${title}</b><small>${desc}</small></div>
+      <button class="${n === 0 ? '' : 'pri'}" data-dl="${act}" ${n === 0 ? 'disabled' : ''}>下載</button></div>`;
+    S.dlOpen = true;
+    modal(`<div class="bar" style="margin:0 0 6px"><h3 style="margin:0">下載表單</h3><span class="spacer"></span><button id="dlX">關閉</button></div>
+      <div class="chips">${[['today', '今天'], ['week', '本週'], ['month', '本月'], ['all', '全部']].map(([k, l]) => `<span class="chip ${cur === k ? 'on' : ''}" data-rg="${k}">${l}</span>`).join('')}</div>
+      <div class="grid2 dl-dates"><label>從<input type="date" id="dlFrom" value="${DL.from}"></label><label>到<input type="date" id="dlTo" value="${DL.to}"></label></div>
+      <p class="muted" style="margin:6px 0">期間：${rangeText()}　以下 Word 檔都含照片頁</p>
+      ${row('daily', '監造報表（表2.2）＋當日抽查表', days.length ? `${days.length} 天：${days.slice(0, 4).map(d => roc(d, '/')).join('、')}${days.length > 4 ? '…' : ''}，每天一份報表接著當天的抽查表` : '這段期間沒有報表或抽查', days.length)}
+      ${row('insp', '抽查紀錄表', `${insps.length} 份（品質、材料、安全衛生）`, insps.length)}
+      ${row('ncr', '不符合事項追蹤改善表（表6.40＋改善照片）', `${ncrs.length} 份（依開立日期）`, ncrs.length)}
+      <p class="muted" style="margin:10px 0 4px">不分期間（全部紀錄）</p>
+      ${row('ncrSum', '不符合事項追蹤管制總表（表6.42）', `共 ${S.ncrs.length} 件`, S.ncrs.length)}
+      ${row('matSum', '材料設備檢(試)驗管制總表（表5.5）', `材料抽驗 ${mats.length} 次`, null)}
+      ${row('backup', '備份檔（換手機或保存用）', `${S.insps.length} 筆抽查、${S.ncrs.length} 筆追蹤和全部照片，在「設定」頁匯入`, S.insps.length + S.ncrs.length)}`);
+    $('#dlX').onclick = closeModal;
+    document.querySelectorAll('#modalBox [data-rg]').forEach(c => c.onclick = () => { DL.touched = true; dlCenter(c.dataset.rg); });
+    const onDate = () => { DL.touched = true; DL.from = $('#dlFrom').value; DL.to = $('#dlTo').value; if (DL.from && DL.to && DL.from > DL.to) [DL.from, DL.to] = [DL.to, DL.from]; dlCenter(); };
+    $('#dlFrom').onchange = onDate; $('#dlTo').onchange = onDate;
+    document.querySelectorAll('#modalBox [data-dl]').forEach(b => b.onclick = async () => {
+      b.disabled = true; b.textContent = '產生中…';
+      try { await dlRun(b.dataset.dl, { insps, ncrs, days }); }
+      finally { if (document.body.contains(b)) { b.disabled = false; b.textContent = '下載'; } }
+    });
+  }
+  async function dlRun(kind, { insps, ncrs, days }) {
+    const tag = rangeTag(), byNo = (a, b) => a.no.localeCompare(b.no);
+    if (kind === 'daily') return exportDocs(`監造報表_${tag}`, async doc => {
+      for (let i = 0; i < days.length; i++) {
+        if (i) doc.pageBreak();
+        FORMS.addDaily(doc, await dailyFor(days[i]), ctx());
+        for (const x of S.insps.filter(r => r.date === days[i]).sort(byNo)) { doc.pageBreak(); await FORMS.addInspection(doc, x, ctx()); }
+      }
+    });
+    if (kind === 'insp') return exportInspections([...insps].sort((a, b) => (a.date + a.no).localeCompare(b.date + b.no)), `抽查紀錄_${tag}_${insps.length}份`);
+    if (kind === 'ncr') return exportDocs(`不符合事項追蹤改善表_${tag}_${ncrs.length}份`, async doc => { const l = [...ncrs].sort(byNo); for (let i = 0; i < l.length; i++) { if (i) doc.pageBreak(); await FORMS.addNCR(doc, l[i], ctx()); } });
+    if (kind === 'ncrSum') return exportDocs(`不符合事項追蹤管制總表_${roc(todayISO(), '')}`, doc => FORMS.addNCRSummary(doc, [...S.ncrs].sort(byNo), ctx()));
+    if (kind === 'matSum') return exportDocs(`材料設備檢(試)驗管制總表_${roc(todayISO(), '')}`, doc => FORMS.addMaterialSummary(doc, T.material, S.insps.filter(x => x.kind === 'material'), ctx()));
+    if (kind === 'backup') return backup();
+  }
+
   // ---------- 匯出 ----------
   async function exportDocs(name, builder) {
     toast('產生 Word 中…');
-    try { const doc = new DOCX.Doc(); await builder(doc); download(doc.blob(), safeName(name) + '.docx'); toast('已下載 ' + name + '.docx'); }
+    try { const doc = new DOCX.Doc(); await builder(doc); download(doc.blob(), safeName(name) + '.docx'); if (!IS_PHONE()) toast('已下載 ' + name + '.docx'); }
     catch (e) { console.error(e); alert('匯出失敗：' + e.message); }
   }
   async function exportInspections(list, name) {
@@ -1472,7 +1574,8 @@ table.list tr.click:hover td{background:#f7faff}
       if ($('#impPj').checked) for (const k of Object.keys(PJ_LABEL)) if (pj[k]) S.project[k] = pj[k];
       await saveProject();
       await DB.put('kv', tpl, 'templates');
-      await load(); closeModal(); render();
+      // 手機上備份檔是用「儲存／分享」視窗交出去的，不能把它關掉
+      await load(); if (!(fresh && IS_PHONE())) closeModal(); render();
       toast(`已匯入：品質 ${tpl.quality.length}、材料 ${tpl.material.length}、安全 ${tpl.safety.length} 種`);
     };
   }
@@ -1551,6 +1654,7 @@ table.list tr.click:hover td{background:#f7faff}
         break;
       }
       case 'backup': await backup(); break;
+      case 'dlCenter': await dlCenter(); break;
       case 'restore': $('#pickBackup').value = ''; $('#pickBackup').click(); break;
       case 'importPlan': $('#pickPlan').value = ''; $('#pickPlan').click(); break;
       case 'resetTpl':
